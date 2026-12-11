@@ -5,7 +5,7 @@ from veilscan.decode import decode_bytes, decode_path
 from veilscan.hunt import hunt_bytes, hunt_path
 from veilscan.types import DetectionResult, EnsembleResult
 
-__version__ = "2.9.0"
+__version__ = "2.9.1"
 __all__ = [
     "analyze",
     "analyze_images",

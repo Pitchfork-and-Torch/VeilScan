@@ -21,7 +21,12 @@ app = typer.Typer(
     add_completion=False,
     help="VeilScan: invisible watermark presence, keyless decode, and forensic hunt.",
 )
-console = Console()
+console = Console(highlight=False)
+
+
+def _print_json(data: object) -> None:
+    """--json is for pipes. Do not wrap numbers in terminal highlight codes."""
+    console.print_json(data=data, highlight=False)
 
 
 def _require_embed_family(family: str) -> str:
@@ -82,7 +87,7 @@ def _root() -> None:
 @app.command()
 def version() -> None:
     """Print version."""
-    console.print(__version__)
+    console.print(__version__, highlight=False)
 
 
 @app.command()
@@ -91,7 +96,7 @@ def doctor() -> None:
     from veilscan.doctor import run_doctor
 
     report = run_doctor()
-    console.print_json(data=report)
+    _print_json(report)
     if not report.get("ok"):
         raise typer.Exit(code=2)
 
@@ -134,7 +139,7 @@ def scan(
         rgb = load_rgb(path)
         save_overlay(heatmap, rgb, result.heatmap)
     if json_out:
-        console.print_json(data=result.to_json())
+        _print_json(result.to_json())
         return
     _print_result(path, result, peak_ok=set(cfg.peak_ok))
 
@@ -160,7 +165,7 @@ def batch(
             flag = "WM" if r.present else "clean"
             console.print(f"{flag:5} {r.score:.3f}  {p}")
     if json_out:
-        console.print_json(data=rows)
+        _print_json(rows)
 
 
 @app.command()
@@ -182,7 +187,7 @@ def decode(
         raise typer.BadParameter("path is a directory; pass a single image file")
     result = do_decode(path)
     if json_out:
-        console.print_json(data=result.to_json())
+        _print_json(result.to_json())
     elif result.found:
         console.print(f"{path}")
         console.print(f"  FOUND  family={result.family}  layout={result.layout}  conf={result.confidence:.3f}")
@@ -230,8 +235,8 @@ def inspect(
     scan_res = analyze_path(path, config=cfg, policy=policy)
     dec = do_decode(path)
     if json_out:
-        console.print_json(
-            data={
+        _print_json(
+            {
                 "schema_version": SCHEMA_VERSION,
                 "path": str(path),
                 "scan": scan_res.to_json(),
@@ -290,7 +295,7 @@ def hunt(
         deep=deep,
     )
     if json_out:
-        console.print_json(data=result.to_json())
+        _print_json(result.to_json())
         return
     console.print(f"{path}")
     console.print(f"  kind={result.kind}  sha256={result.sha256[:12]}...  {result.size} bytes  {result.elapsed_ms:.0f} ms")
@@ -324,7 +329,7 @@ def case(
 
     report = hunt_case(folder, out_dir=out, flag_re=flag_re, deep=deep, wordlist=wordlist)
     if json_out:
-        console.print_json(data=report)
+        _print_json(report)
         return
     console.print(f"{folder}")
     console.print(f"  files={report['file_count']}  {report['summary']}")
@@ -354,9 +359,12 @@ def gym(
     dest = out or Path(tempfile.mkdtemp(prefix="veilscan-gym-"))
     report = run_gym(dest)
     if json_out:
-        console.print_json(data=report)
+        _print_json(report)
         return
-    console.print(f"gym n={report['n']} hits={report['hits']} tpr={report['tpr']:.3f}  {dest}")
+    console.print(
+        f"gym n={report['n']} hits={report['hits']} tpr={report['tpr']:.3f}  {dest}",
+        highlight=False,
+    )
     for row in report["cases"]:
         if row.get("skipped"):
             flag = "SKIP"
@@ -414,7 +422,7 @@ def eval_folders(
     from veilscan.eval.harness import run_folder_eval
 
     report = run_folder_eval(clean, wm)
-    console.print_json(data=report)
+    _print_json(report)
 
 
 @app.command()
@@ -434,7 +442,7 @@ def selftest(
     names = [d.name for d in all_detectors() if d.name != "wmd"]
     report = run_synthetic(n=n, size=size, detectors=names, per_detector=per_detector)
     if json_out:
-        console.print_json(data=report)
+        _print_json(report)
         return
     table = Table(title="VeilScan selftest (synthetic)")
     table.add_column("family")
@@ -475,7 +483,7 @@ def loao(
     names = [d.name for d in all_detectors() if d.name != "wmd"]
     report = run_loao(n=n, size=size, detectors=names)
     if json_out:
-        console.print_json(data=report)
+        _print_json(report)
         return
     console.print(report["protocol"])
     table = Table(title="LOAO ensemble (held-out family vs matched covers)")
@@ -522,7 +530,7 @@ def robustness(
     else:
         fam = _require_embed_family(family)
         report = run_robustness(n=n, family=fam)
-    console.print_json(data=report)
+    _print_json(report)
 
 
 @app.command()
@@ -559,7 +567,7 @@ def wmd_scan(
     sus = [load_rgb(p) for p in iter_images(suspects)[:32]]
     refs = [load_rgb(p) for p in iter_images(reference_dir)[:16]]
     report = wmd_prune_scan(sus, refs, rounds=rounds, steps=steps, device=resolve_device(cfg.device))
-    console.print_json(data=report)
+    _print_json(report)
 
 
 @app.command("export-onnx")

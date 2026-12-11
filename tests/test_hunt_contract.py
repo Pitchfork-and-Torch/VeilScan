@@ -14,7 +14,7 @@ TOKEN = "INV_WM:LEFT_EYE:2026"
 
 
 def test_version_is_v2() -> None:
-    assert __version__ == "2.9.0"
+    assert __version__ == "2.9.1"
 
 
 def test_hunt_help() -> None:

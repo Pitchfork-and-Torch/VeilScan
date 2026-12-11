@@ -201,6 +201,11 @@ def _decode_comm(buf: bytes) -> str:
     return " ".join(part.decode(codec, "replace") for part in rest.split(b"\x00") if part)
 
 
+def _id3_frame_id(fid: bytes) -> bool:
+    """Frame ids are four bytes of A-Z or 0-9. TIT2 is an id. Padding is not."""
+    return len(fid) == 4 and all(48 <= b <= 57 or 65 <= b <= 90 for b in fid)
+
+
 def id3_texts(data: bytes) -> list[str]:
     """ID3v2.3/v2.4 text, TXXX, COMM, USLT, plus an ID3v1 tail. No tag rewrite."""
     out: list[str] = []
@@ -210,13 +215,19 @@ def id3_texts(data: bytes) -> list[str]:
         pos = 10
         end = min(len(data), 10 + size)
         if data[5] & 0x40 and pos + 4 <= end:
-            ext = struct.unpack(">I", data[pos : pos + 4])[0]
+            # v2.4: syncsafe size of the whole extended header, including these 4 bytes.
+            # v2.3: plain size of the bytes that follow, so the field itself is extra.
             if ver == 4:
-                ext = _syncsafe(data[pos : pos + 4])
-            pos += max(ext, 4)
+                step = _syncsafe(data[pos : pos + 4])
+            else:
+                step = 4 + struct.unpack(">I", data[pos : pos + 4])[0]
+            if step < 6 or pos + step > end:
+                pos = end
+            else:
+                pos += step
         while pos + 10 <= end:
             fid = data[pos : pos + 4]
-            if fid == b"\x00\x00\x00\x00" or any(b < 65 or b > 90 for b in fid):
+            if not _id3_frame_id(fid):
                 break
             if ver == 4:
                 fsize = _syncsafe(data[pos + 4 : pos + 8])

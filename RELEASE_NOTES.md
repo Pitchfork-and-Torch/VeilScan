@@ -1,3 +1,12 @@
+# v2.9.1
+
+MP3 ID3 text that a normal tag uses. Presence operating point unchanged.
+
+- Frame ids may contain digits. TIT2, TPE1, TALB, and TRCK are read. A title frame no longer stops the walk, so a later comment is still read
+- An ID3v2.3 extended header stores a size that excludes its own 4-byte field. Those tags are skipped correctly. ID3v2.4 already included that field and still works
+- `--json` prints plain JSON. The CLI does not insert highlight codes into versions, scores, flags, or decoded text
+- No stripper. No F5 extract. No nested ObjStm. No JBIG2
+
 # v2.9.0
 
 Field-recorder iXML. Presence operating point unchanged.

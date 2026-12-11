@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veilscan"
-version = "2.9.0"
+version = "2.9.1"
 description = "Local watermark presence detector, keyless decode, and forensic hunt extract."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -25,6 +25,10 @@ dependencies = [
   "PyWavelets>=1.5",
   "scikit-learn>=1.4",
 ]
+
+[project.urls]
+Homepage = "https://veilscan.jonbailey.xyz/"
+Repository = "https://github.com/Pitchfork-and-Torch/VeilScan"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "jpeglib>=0.13", "miniaudio>=1.61"]
