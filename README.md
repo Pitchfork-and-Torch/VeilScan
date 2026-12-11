@@ -12,7 +12,7 @@ It does not strip a mark. It does not break SynthID, Digimarc, encrypted stego, 
 Lamp: https://veilscan.jonbailey.xyz/  
 GitHub (public, source-available): https://github.com/Pitchfork-and-Torch/VeilScan
 
-v2.9.0 WAV hunt reads RIFF iXML notes (UTF-8 or UTF-16). It does not expand XML entities. A non-PCM WAVE still yields that note. v2.8.0 WAV hunt reads RIFF LIST/INFO text, including UTF-16 comments, and the Broadcast Wave bext description. A non-PCM WAVE still yields that text. Sample LSB and the spectrogram still require PCM 8/16 mono or stereo. v2.7.0 PDF hunt expands object streams and xref streams. A free xref entry is not the current Info. It does not decrypt or dump ordinary visible page text. v2.6.0 hunts MP3 and FLAC: ID3 text, FLAC Vorbis comments, and PCM walks when the `audio` extra is installed. Spectrogram letter OCR runs when `tesseract` is on PATH. A normal MP3 encode does not keep sample LSB. v2.5.0 PDF hunt stays: info, JavaScript, URI and Launch actions, embedded files, rendering-mode-3 text, comments, bytes after %%EOF, superseded revisions, and one-level image or file recursion. It does not dump ordinary visible page text. v2.4.0 WAV PCM LSB, spectrogram still, tone bytes, QR, nested hunt, and `veilscan case` stay. v2.3.1 DCT-pair inspect and PNG zTXt/iTXt decode stay. Presence OP is unchanged: generator `present` ~0.67, BSDS camera sidecar `op-v1.4.0-camera-locked-n50` ~0.756. JPEG50 leftover stays parked. Do not recook FSNet.
+v2.9.1 MP3 hunt reads an ID3v2.3 tag when the extended-header flag is set, and it reads text frames whose id contains a digit, such as TIT2. A title frame no longer hides a later comment. v2.9.0 WAV hunt reads RIFF iXML notes (UTF-8 or UTF-16). It does not expand XML entities. A non-PCM WAVE still yields that note. v2.8.0 WAV hunt reads RIFF LIST/INFO text, including UTF-16 comments, and the Broadcast Wave bext description. A non-PCM WAVE still yields that text. Sample LSB and the spectrogram still require PCM 8/16 mono or stereo. v2.7.0 PDF hunt expands object streams and xref streams. A free xref entry is not the current Info. It does not decrypt or dump ordinary visible page text. v2.6.0 hunts MP3 and FLAC: ID3 text, FLAC Vorbis comments, and PCM walks when the `audio` extra is installed. Spectrogram letter OCR runs when `tesseract` is on PATH. A normal MP3 encode does not keep sample LSB. v2.5.0 PDF hunt stays: info, JavaScript, URI and Launch actions, embedded files, rendering-mode-3 text, comments, bytes after %%EOF, superseded revisions, and one-level image or file recursion. It does not dump ordinary visible page text. v2.4.0 WAV PCM LSB, spectrogram still, tone bytes, QR, nested hunt, and `veilscan case` stay. v2.3.1 DCT-pair inspect and PNG zTXt/iTXt decode stay. Presence OP is unchanged: generator `present` ~0.67, BSDS camera sidecar `op-v1.4.0-camera-locked-n50` ~0.756. JPEG50 leftover stays parked. Do not recook FSNet.
 
 ## Synthetic numbers
 
@@ -27,8 +27,9 @@ Complementary split (do not mix):
 
 ## Install
 
+From the repository directory:
+
 ```powershell
-cd $env:USERPROFILE\veilscan
 py -3 -m pip install -e .
 py -3 -m pytest
 ```
@@ -117,7 +118,9 @@ Leave-one-algorithm-out work (AWPD / FSNet, UniFreq-100K) shows LSB and Patchwor
 
 ## Docs
 
-- `docs/RESULTS_v1.6.md` -- current confirmation (DIV2K, 256px, LOAO)
+- `docs/RESULTS_v1.8.md` -- Q-table DCT inspect (latest results note)
+- `docs/RESULTS_v1.7.md` -- native 128 windows on large stills
+- `docs/RESULTS_v1.6.md` -- DIV2K confirmation (256px, LOAO)
 - `docs/RESULTS_v1.4.md` -- quality-aware blend
 - `docs/RESULTS_v1.3.md` -- DCT-Q50 FSNet cook
 - `docs/RESULTS_v1.2.md` -- Q50-aware fine-tune

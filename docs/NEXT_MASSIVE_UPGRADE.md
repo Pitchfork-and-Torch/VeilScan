@@ -4,7 +4,7 @@
 image, WAV, MP3, FLAC, PDF, and container files. `veilscan scan` stays the AWPD presence module.
 No watermark remover.
 
-Package: `2.9.0`. Public, source-available repo (see `LICENSE`).
+Package: `2.9.1`. Public, source-available repo (see `LICENSE`).
 
 ## Parked leftover (do not recook)
 
@@ -92,6 +92,13 @@ The v2.4.0 loop sniffed a PDF as `unknown`, `scan` threw a PIL error, and `hunt`
 - `veilscan case` includes `.mp3` and `.flac`
 - Gym rows: `mp3-id3`, `flac-comment`, `flac-lsb` (when miniaudio imports), `wav-spectrogram-ocr` (when tesseract is on PATH). Required TPR stays 1.0
 - No stripper. No F5 extract. No object-stream expander. No unseen CTF image. Presence OP unchanged
+
+## v2.9.1 shipped (ID3 text frames)
+
+- `veilscan hunt FILE.mp3` reads ID3 text frames whose id contains a digit. TIT2 no longer stops the walk before a later comment
+- An ID3v2.3 extended header is skipped by 4 plus the size field. ID3v2.4 still uses the syncsafe size that includes those 4 bytes
+- `--json` is plain JSON. Terminal highlight codes are not mixed into the object
+- No stripper. No F5 extract. No nested ObjStm. No JBIG2. Presence OP unchanged
 
 ## v2.9.0 shipped (iXML)
 

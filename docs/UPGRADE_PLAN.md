@@ -1,7 +1,7 @@
 # VeilScan upgrade plan (v0.1.0 -> production-grade AWPD)
 
 **Status:** historical v0.1 -> v0.2 map. Written 2026-08-20.
-**Next science contract:** `docs/NEXT_MASSIVE_UPGRADE.md`. Current package v2.9.0 (WAV iXML on top of v2.8.0 LIST/INFO and bext, v2.7.0 PDF object streams, and the v2.6.0 MP3/FLAC hunt). Presence stack still v1.8 (`docs/RESULTS_v1.8.md`). JPEG50 leftover parked.
+**Next science contract:** `docs/NEXT_MASSIVE_UPGRADE.md`. Current package v2.9.1 (ID3 text frames with a digit in the id, and ID3v2.3 extended headers, on top of v2.9.0 WAV iXML, v2.8.0 LIST/INFO and bext, v2.7.0 PDF object streams, and the v2.6.0 MP3/FLAC hunt). Presence stack still v1.8 (`docs/RESULTS_v1.8.md`). JPEG50 leftover parked.
 Phases 2-4 sprint: `docs/PHASES_2_3_4.md` (landed).  
 **Identity:** presence plus keyless plaintext decode. No removal.
 
