@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements for VeilScan.app.
+
+  App Sandbox is on. The only extra right is read and write access to the files
+  and folders the user picks, drops, or opens. That covers reading an input and
+  saving a report with Export JSON.
+
+  There is no network entitlement. Do not add
+  com.apple.security.network.client or com.apple.security.network.server. With
+  neither key present, macOS itself refuses every connection from the app and
+  from the engine it starts.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+</dict>
+</plist>

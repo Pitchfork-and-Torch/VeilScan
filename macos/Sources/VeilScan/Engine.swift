@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// One run of the bundled interpreter. The app and the headless checker share this path.
 struct VeilRequest {
@@ -193,8 +194,38 @@ final class RunControl: @unchecked Sendable {
     }
 }
 
+/// The engine has no network access because the app runs in App Sandbox without a
+/// network entitlement, and a child process inherits that sandbox. This reads the
+/// entitlements macOS recorded for the running app, so a build that was signed
+/// without the sandbox, or with a network entitlement, does not start the engine.
+enum SandboxGuard {
+    private static let sandboxKey = "com.apple.security.app-sandbox"
+    private static let networkKeys = [
+        "com.apple.security.network.client",
+        "com.apple.security.network.server",
+    ]
+
+    /// nil when the engine may start. Otherwise the reason it may not.
+    static func refusal() -> String? {
+        guard let task = SecTaskCreateFromSelf(nil) else {
+            return "VeilScan could not read its own signature, so it refused to start a process that could use the network."
+        }
+        guard isTrue(sandboxKey, in: task) else {
+            return "This copy of VeilScan is not running in App Sandbox, so it refused to start a process that could use the network. Build it with macos/build_app.sh, which signs the app with the sandbox entitlements."
+        }
+        for key in networkKeys where isTrue(key, in: task) {
+            return "This copy of VeilScan is signed with \(key), so it refused to start a process that could use the network."
+        }
+        return nil
+    }
+
+    private static func isTrue(_ key: String, in task: SecTask) -> Bool {
+        let value = SecTaskCopyValueForEntitlement(task, key as CFString, nil)
+        return (value as? Bool) ?? false
+    }
+}
+
 enum VeilEngine {
-    private static let sandboxProfile = "(version 1)(allow default)(deny network*)"
     private static let overrideKey = "VeilScanPythonOverride"
 
     static func bundledPython() -> URL? {
@@ -241,6 +272,10 @@ enum VeilEngine {
         cancel: RunControl,
         onStderrLine: @escaping @Sendable (String) -> Void
     ) -> EngineResult {
+        if let refusal = SandboxGuard.refusal() {
+            return EngineResult(stdout: "", stderr: refusal, exitCode: 1, cancelled: false)
+        }
+
         let cwd: URL
         do {
             cwd = try makeWorkDirectory()
@@ -254,20 +289,10 @@ enum VeilEngine {
         }
         defer { try? FileManager.default.removeItem(at: cwd) }
 
-        let sandbox = URL(fileURLWithPath: "/usr/bin/sandbox-exec")
-        guard FileManager.default.isExecutableFile(atPath: sandbox.path) else {
-            return EngineResult(
-                stdout: "",
-                stderr: "sandbox-exec is missing, so VeilScan refused to start a process that could use the network.",
-                exitCode: 1,
-                cancelled: false
-            )
-        }
-
         let process = Process()
-        process.executableURL = sandbox
+        process.executableURL = python
         // -I ignores PYTHONPATH and user site. -B does not write bytecode into the bundle. -u streams the log.
-        process.arguments = ["-p", sandboxProfile, python.path, "-I", "-B", "-u", "-m", "veilscan"] + arguments
+        process.arguments = ["-I", "-B", "-u", "-m", "veilscan"] + arguments
         process.currentDirectoryURL = cwd
         process.environment = childEnvironment(cwd: cwd)
         process.qualityOfService = .userInitiated
@@ -305,6 +330,7 @@ enum VeilEngine {
         }
 
         onStderrLine("runtime \(python.path)")
+        onStderrLine("scratch \(cwd.path)")
         onStderrLine("$ veilscan " + arguments.joined(separator: " "))
 
         cancel.attach(process)
@@ -351,12 +377,22 @@ enum VeilEngine {
             .appendingPathComponent("Resources/python/bin/python3.12")
     }
 
+    private static let scratchFolders = ["tmp", "cache", "config", "mpl", "torch"]
+
+    /// One folder per run, under the temporary directory macOS gives the app. In
+    /// App Sandbox that directory is inside the app container. The engine's
+    /// temporary files and library caches all go here, and the folder is
+    /// removed when the run ends.
     private static func makeWorkDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("veilscan-run-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: url.appendingPathComponent("mpl"), withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: url.appendingPathComponent("torch"), withIntermediateDirectories: true)
+        for name in scratchFolders {
+            try FileManager.default.createDirectory(
+                at: url.appendingPathComponent(name, isDirectory: true),
+                withIntermediateDirectories: true
+            )
+        }
         return url
     }
 
@@ -371,6 +407,12 @@ enum VeilEngine {
         }
         if env["LANG"] == nil { env["LANG"] = "en_US.UTF-8" }
         env["LC_ALL"] = "en_US.UTF-8"
+        let tmp = cwd.appendingPathComponent("tmp").path
+        env["TMPDIR"] = tmp
+        env["TEMP"] = tmp
+        env["TMP"] = tmp
+        env["XDG_CACHE_HOME"] = cwd.appendingPathComponent("cache").path
+        env["XDG_CONFIG_HOME"] = cwd.appendingPathComponent("config").path
         env["MPLBACKEND"] = "Agg"
         env["MPLCONFIGDIR"] = cwd.appendingPathComponent("mpl").path
         env["TORCH_HOME"] = cwd.appendingPathComponent("torch").path

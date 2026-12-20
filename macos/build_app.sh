@@ -2,6 +2,8 @@
 # Build macos/dist/VeilScan.app from scratch: release binary, icon, and a
 # relocatable CPython plus the installed packages. Configs and checkpoints sit
 # beside site-packages because VeilScan resolves them from the package file path.
+# The result is signed for this Mac only. macos/package_mas.sh signs a copy for
+# the Mac App Store.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -114,9 +116,18 @@ PY
 )
 rm -rf "$SMOKE_HOME"
 
-echo "Stripping metadata and signing"
+echo "Stripping metadata and signing for local use"
 xattr -cr "$APP"
-codesign --force --deep --sign - "$APP"
+# Inside out: the interpreter first, then the app. Both are signed with the
+# App Sandbox entitlements, so this build has no network access either. The
+# smoke check above has to run before this point, because the signed
+# interpreter only starts when the sandboxed app launches it.
+codesign --force --sign - \
+  --entitlements "$MACOS/VeilScanHelper.entitlements" \
+  "$APP/Contents/Resources/python/bin/python3.12"
+codesign --force --sign - \
+  --entitlements "$MACOS/VeilScan.entitlements" \
+  "$APP"
 codesign --verify --verbose=2 "$APP"
 echo "Built $APP"
 du -sh "$APP"
