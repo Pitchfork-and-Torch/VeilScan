@@ -1,0 +1,122 @@
+#!/bin/bash
+# Build macos/dist/VeilScan.app from scratch: release binary, icon, and a
+# relocatable CPython plus the installed packages. Configs and checkpoints sit
+# beside site-packages because VeilScan resolves them from the package file path.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+MACOS="$ROOT/macos"
+DIST="$MACOS/dist"
+APP="$DIST/VeilScan.app"
+VENV_PY="$ROOT/.venv/bin/python"
+
+if [[ ! -x "$VENV_PY" ]]; then
+  echo "Missing $VENV_PY. Install VeilScan into .venv first." >&2
+  exit 1
+fi
+
+PY_BIN="$("$VENV_PY" -c 'import os, sys; print(os.path.realpath(sys.executable))')"
+PY_ROOT="$(cd "$(dirname "$(dirname "$PY_BIN")")" && pwd)"
+echo "Swift release build"
+swift build -c release --package-path "$MACOS" --arch arm64
+BIN_DIR="$(swift build -c release --package-path "$MACOS" --arch arm64 --show-bin-path)"
+if [[ ! -x "$BIN_DIR/VeilScan" ]]; then
+  echo "Swift binary not found in $BIN_DIR" >&2
+  exit 1
+fi
+
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN_DIR/VeilScan" "$APP/Contents/MacOS/VeilScan"
+chmod 755 "$APP/Contents/MacOS/VeilScan"
+cp "$MACOS/Info.plist" "$APP/Contents/Info.plist"
+printf 'APPL????' > "$APP/Contents/PkgInfo"
+
+ICONSET="$MACOS/.build/AppIcon.iconset"
+rm -rf "$ICONSET"
+"$VENV_PY" "$MACOS/scripts/make_icon.py" "$ICONSET"
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+
+echo "Copying Python from $PY_ROOT"
+mkdir -p "$APP/Contents/Resources/python"
+rsync -a "$PY_ROOT/" "$APP/Contents/Resources/python/"
+
+SITE="$APP/Contents/Resources/python/lib/python3.12/site-packages"
+mkdir -p "$SITE"
+rsync -a \
+  --exclude '__pycache__/' \
+  --exclude '*.pyc' \
+  --exclude '__editable__.veilscan*' \
+  --exclude 'veilscan-3.0.0.dist-info/' \
+  --exclude '_pytest/' \
+  --exclude 'pytest/' \
+  --exclude 'pytest-*.dist-info/' \
+  --exclude 'tests/' \
+  --exclude 'torch/include/' \
+  "$ROOT/.venv/lib/python3.12/site-packages/" "$SITE/"
+rsync -a \
+  --exclude '__pycache__/' \
+  --exclude '*.pyc' \
+  "$ROOT/src/veilscan/" "$SITE/veilscan/"
+
+PYLIB="$APP/Contents/Resources/python/lib/python3.12"
+mkdir -p "$PYLIB/configs" "$PYLIB/checkpoints"
+rsync -a "$ROOT/configs/" "$PYLIB/configs/"
+cp "$ROOT/checkpoints/residual_cnn.pt" "$ROOT/checkpoints/fsnet_lite.pt" "$ROOT/checkpoints/manifest.json" "$PYLIB/checkpoints/"
+
+if [[ -f "$APP/Contents/Resources/python/lib/libpython3.12.dylib" ]]; then
+  install_name_tool -id "@loader_path/libpython3.12.dylib" \
+    "$APP/Contents/Resources/python/lib/libpython3.12.dylib"
+fi
+chmod 755 "$APP/Contents/Resources/python/bin/python3.12"
+
+echo "Checking the bundled runtime"
+SMOKE_HOME="$(mktemp -d /tmp/veilscan-smoke.XXXX)"
+(
+  cd "$SMOKE_HOME"
+  env -i \
+    PATH="/usr/bin:/bin" \
+    HOME="$SMOKE_HOME" \
+    TMPDIR="$SMOKE_HOME" \
+    VEIL_PREFIX="$APP/Contents/Resources/python" \
+    MPLBACKEND="Agg" \
+    "$APP/Contents/Resources/python/bin/python3.12" -I -B - <<'PY'
+import os
+import sys
+from pathlib import Path
+
+prefix = Path(sys.prefix).resolve()
+expected = Path(os.environ["VEIL_PREFIX"]).resolve()
+if prefix != expected:
+    raise SystemExit(f"prefix {prefix} is not {expected}")
+import veilscan
+from veilscan.config import _pkg_default_path
+from veilscan.detectors.deep import _checkpoint_dir
+from veilscan.hunt.budget import config_path
+
+cfg = _pkg_default_path()
+if not cfg.is_file():
+    raise SystemExit(f"missing config {cfg}")
+hunt_cfg = config_path()
+if not hunt_cfg.is_file():
+    raise SystemExit(f"missing hunt config {hunt_cfg}")
+ck = _checkpoint_dir(None)
+for name in ("residual_cnn.pt", "fsnet_lite.pt"):
+    if not (ck / name).is_file():
+        raise SystemExit(f"missing checkpoint {ck / name}")
+import numpy  # noqa: F401
+import cv2  # noqa: F401
+import PIL  # noqa: F401
+import yaml  # noqa: F401
+import torch  # noqa: F401
+print("smoke-ok", veilscan.__file__)
+PY
+)
+rm -rf "$SMOKE_HOME"
+
+echo "Stripping metadata and signing"
+xattr -cr "$APP"
+codesign --force --deep --sign - "$APP"
+codesign --verify --verbose=2 "$APP"
+echo "Built $APP"
+du -sh "$APP"
