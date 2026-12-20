@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "engine_version": "3.0.0",
+  "accept_score": 0.85,
+  "max_message_bytes": 4096,
+  "min_framed_chars": 6,
+  "min_unframed_chars": 8,
+  "default_layout": "r-bit0-msb",
+  "layouts": [
+    {
+      "id": "r-bit0-msb",
+      "walk": "r",
+      "bit": 0,
+      "msb_first": true
+    },
+    {
+      "id": "r-bit0-lsb",
+      "walk": "r",
+      "bit": 0,
+      "msb_first": false
+    },
+    {
+      "id": "g-bit0-msb",
+      "walk": "g",
+      "bit": 0,
+      "msb_first": true
+    },
+    {
+      "id": "g-bit0-lsb",
+      "walk": "g",
+      "bit": 0,
+      "msb_first": false
+    },
+    {
+      "id": "b-bit0-msb",
+      "walk": "b",
+      "bit": 0,
+      "msb_first": true
+    },
+    {
+      "id": "b-bit0-lsb",
+      "walk": "b",
+      "bit": 0,
+      "msb_first": false
+    },
+    {
+      "id": "rgb-bit0-msb",
+      "walk": "rgb",
+      "bit": 0,
+      "msb_first": true
+    },
+    {
+      "id": "rgb-bit0-lsb",
+      "walk": "rgb",
+      "bit": 0,
+      "msb_first": false
+    },
+    {
+      "id": "rgb-planar-bit0-msb",
+      "walk": "rgb-planar",
+      "bit": 0,
+      "msb_first": true
+    },
+    {
+      "id": "rgb-planar-bit0-lsb",
+      "walk": "rgb-planar",
+      "bit": 0,
+      "msb_first": false
+    },
+    {
+      "id": "r-bit1-msb",
+      "walk": "r",
+      "bit": 1,
+      "msb_first": true
+    },
+    {
+      "id": "r-bit1-lsb",
+      "walk": "r",
+      "bit": 1,
+      "msb_first": false
+    }
+  ],
+  "token_pattern": "^[A-Z]{3,}[A-Z0-9_]*:(?:[A-Z0-9_./=+\\-]{6,64}(?::[A-Z0-9_./=+\\-]{2,64})*|[A-Z0-9_]+(?::[A-Z0-9_./=+\\-]{2,64})+)$",
+  "token_find_pattern": "[A-Z]{3,}[A-Z0-9_]*:(?:[A-Z0-9_./=+\\-]{6,64}(?::[A-Z0-9_./=+\\-]{2,64})*|[A-Z0-9_]+(?::[A-Z0-9_./=+\\-]{2,64})+)",
+  "preferred_keys": [
+    "artist",
+    "comment",
+    "copyright",
+    "description",
+    "flag",
+    "hidden",
+    "hint",
+    "imagedescription",
+    "key",
+    "message",
+    "note",
+    "payload",
+    "secret",
+    "text",
+    "usercomment",
+    "watermark",
+    "xpcomment"
+  ],
+  "skip_keys": [
+    "chromaticity",
+    "color type",
+    "creation time",
+    "gamma",
+    "interlace",
+    "pixel units",
+    "pixels per unit, x axis",
+    "pixels per unit, y axis",
+    "signature",
+    "software",
+    "srgb"
+  ],
+  "max_text_inflate": 1048576,
+  "hunt_only_kinds": [
+    "bzip2",
+    "flac",
+    "gzip",
+    "mp3",
+    "pdf",
+    "tar",
+    "wav",
+    "xz",
+    "zip"
+  ]
+}

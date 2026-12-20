@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Pitchfork-and-Torch/VeilScan/blob/main/docs/schema/case.v2.json",
+  "title": "VeilScan case report, schema 2",
+  "description": "Output of `veilscan case FOLDER --json` and `case.json`. `case.jsonl` holds one `files` row per line. Every file under the folder has exactly one row.",
+  "type": "object",
+  "required": [
+    "schema_version", "path", "status", "file_count", "seen_count", "skipped_count", "failed_count",
+    "duplicate_count", "complete", "flag_count", "flags", "summary", "elapsed_ms", "workers", "budget", "notes", "files"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "path": {"type": "string"},
+    "status": {"enum": ["flags", "findings", "empty"]},
+    "file_count": {"type": "integer", "minimum": 0, "description": "Files hunted, duplicates included."},
+    "seen_count": {"type": "integer", "minimum": 0, "description": "Files found under the folder. Equals the number of rows."},
+    "skipped_count": {"type": "integer", "minimum": 0},
+    "failed_count": {"type": "integer", "minimum": 0},
+    "duplicate_count": {"type": "integer", "minimum": 0},
+    "complete": {"type": "boolean", "description": "False when a file failed, a hunted file hit a budget cap, or the file cap cut the folder short."},
+    "flag_count": {"type": "integer", "minimum": 0},
+    "flags": {"type": "array", "items": {"type": "string"}},
+    "summary": {"type": "string"},
+    "elapsed_ms": {"type": "number", "minimum": 0},
+    "workers": {"type": "integer", "minimum": 1},
+    "budget": {"type": "object"},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "files": {"type": "array", "items": {"$ref": "#/$defs/row"}}
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "required": [
+        "path", "name", "rel", "sha256", "kind", "size", "status", "summary",
+        "hit_count", "info_count", "flags", "elapsed_ms", "complete", "duplicate_of"
+      ],
+      "properties": {
+        "path": {"type": "string"},
+        "name": {"type": "string"},
+        "rel": {"type": "string", "description": "Path relative to the case folder."},
+        "sha256": {"type": ["string", "null"]},
+        "kind": {"type": ["string", "null"], "description": "Sniffed from the bytes. The extension is not used. null when the file could not be read."},
+        "size": {"type": ["integer", "null"], "minimum": 0},
+        "status": {"enum": ["flags", "findings", "empty", "skipped", "failed"]},
+        "summary": {"type": "string"},
+        "hit_count": {"type": "integer", "minimum": 0},
+        "info_count": {"type": "integer", "minimum": 0},
+        "flags": {"type": "array", "items": {"type": "string"}},
+        "elapsed_ms": {"type": "number", "minimum": 0},
+        "complete": {"type": "boolean"},
+        "duplicate_of": {"type": ["string", "null"], "description": "rel of the first file with the same sha256. The hunt ran once."},
+        "reason": {"type": "string", "description": "Why a skipped file was skipped."},
+        "error": {"type": "string", "description": "What a failed file raised."},
+        "out": {"type": "string", "description": "Report folder for this file, relative to the case output folder."}
+      }
+    }
+  }
+}

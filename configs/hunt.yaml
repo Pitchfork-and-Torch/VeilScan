@@ -1,0 +1,18 @@
+# Hunt work budget. One file never costs more than this.
+# Every cap that stops work leaves a named note and sets complete=false.
+# CLI overrides: hunt --budget-ms, --max-pixels, --no-budget. case takes the same.
+
+budget:
+  max_input_bytes: 268435456    # 256 MiB read from one file
+  max_pixels: 64000000          # width * height before any pixel pass
+  max_inflate_bytes: 8388608    # 8 MiB out of one compressed stream
+  max_total_inflate: 67108864   # 64 MiB out of all streams in one file, nested included
+  max_members: 256              # members read from one archive
+  max_depth: 3                  # nested hunts below the input file
+  max_children: 32              # nested hunts per input file
+  max_frames: 16                # extra animation frames or pages hunted
+  wall_ms: 60000                # checked between passes and inside long loops
+
+case:
+  max_files: 2000
+  max_file_bytes: 268435456

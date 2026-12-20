@@ -1,0 +1,854 @@
+{
+  "machine": {
+    "veilscan": "3.0.0",
+    "python": "3.12.3",
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "cpus": 4,
+    "mem_gib": 15.6,
+    "numpy": "2.5.5",
+    "opencv": "5.1.0",
+    "pillow": "13.0.0"
+  },
+  "quick": false,
+  "gym": {
+    "n": 75,
+    "hits": 75,
+    "tpr": 1.0,
+    "required_miss": [],
+    "skipped": [
+      "steghide-password"
+    ],
+    "wall_ms": 8230.4,
+    "hunt_ms": 4289.4,
+    "peak_rss_mib": 104.3,
+    "raster_rows": 43,
+    "raster_median_ms": 27.6,
+    "raster_p90_ms": 261.7,
+    "raster_max_ms": 558.0,
+    "row_median_ms": 27.0,
+    "row_max_ms": 558.0,
+    "bars": {
+      "required rows >= 70": {
+        "value": 75,
+        "limit": 70,
+        "ok": true
+      },
+      "required TPR 1.0": {
+        "value": 1.0,
+        "limit": 1.0,
+        "ok": true
+      },
+      "gym wall <= 15 s": {
+        "value": 8.2304,
+        "limit": 15.0,
+        "unit": "s",
+        "ok": true
+      },
+      "raster row median <= 0.3 s": {
+        "value": 0.027570879999984754,
+        "limit": 0.3,
+        "unit": "s",
+        "ok": true
+      }
+    }
+  },
+  "negatives": {
+    "default": {
+      "n": 224,
+      "flag_fp": 0,
+      "hit_fp": 0,
+      "flag_fpr": 0.0,
+      "hit_fpr": 0.0,
+      "by_kind": {
+        "png": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "jpeg": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "bmp": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "gif": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "webp": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "tiff": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "wav": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "flac": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "mp3": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "pdf": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "zip": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "gzip": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "text": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "random": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        }
+      },
+      "incomplete": 0,
+      "wall_ms": 10438.2,
+      "slowest_ms": 411.2,
+      "false_positives": []
+    },
+    "deep": {
+      "n": 224,
+      "flag_fp": 0,
+      "hit_fp": 0,
+      "flag_fpr": 0.0,
+      "hit_fpr": 0.0,
+      "by_kind": {
+        "png": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "jpeg": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "bmp": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "gif": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "webp": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "tiff": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "wav": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "flac": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "mp3": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "pdf": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "zip": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "gzip": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "text": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        },
+        "random": {
+          "n": 16,
+          "flag_fp": 0,
+          "hit_fp": 0
+        }
+      },
+      "incomplete": 0,
+      "wall_ms": 120386.0,
+      "slowest_ms": 7895.4,
+      "false_positives": []
+    },
+    "bars": {
+      "n >= 200": {
+        "value": 224,
+        "limit": 200,
+        "ok": true
+      },
+      "flag FPR 0": {
+        "value": 0,
+        "limit": 0,
+        "ok": true
+      },
+      "hit FPR <= 0.02 (default depth)": {
+        "value": 0.0,
+        "limit": 0.02,
+        "unit": "",
+        "ok": true
+      },
+      "flag FPR 0 with --deep": {
+        "value": 0,
+        "limit": 0,
+        "ok": true
+      }
+    }
+  },
+  "latency": {
+    "rows": {
+      "png-1024-photo": {
+        "ms": 965.6,
+        "rss_mib": 105.4,
+        "rss_extra_mib": 51.2,
+        "status": "empty",
+        "complete": true,
+        "flags": [],
+        "hits": [],
+        "skipped": [],
+        "pixel_note": [],
+        "process_ms": 1153.1,
+        "ms_all": [
+          965.6,
+          973.5,
+          957.3
+        ]
+      },
+      "png-1024-sine": {
+        "ms": 2062.4,
+        "rss_mib": 105.1,
+        "rss_extra_mib": 50.9,
+        "status": "empty",
+        "complete": true,
+        "flags": [],
+        "hits": [],
+        "skipped": [],
+        "pixel_note": [],
+        "process_ms": 2239.0,
+        "ms_all": [
+          2053.6,
+          2062.4,
+          2073.0
+        ]
+      },
+      "png-1024-texture": {
+        "ms": 1569.2,
+        "rss_mib": 105.2,
+        "rss_extra_mib": 51.0,
+        "status": "empty",
+        "complete": true,
+        "flags": [],
+        "hits": [],
+        "skipped": [],
+        "pixel_note": [],
+        "process_ms": 1739.3,
+        "ms_all": [
+          1569.2,
+          1593.5,
+          1560.4
+        ]
+      },
+      "png-4000x3000-photo": {
+        "ms": 3364.5,
+        "rss_mib": 256.1,
+        "rss_extra_mib": 202.1,
+        "status": "empty",
+        "complete": true,
+        "flags": [],
+        "hits": [],
+        "skipped": [],
+        "pixel_note": [],
+        "process_ms": 3533.2,
+        "ms_all": [
+          3364.5,
+          2923.9
+        ]
+      },
+      "png-4000x3000-sine": {
+        "ms": 4424.3,
+        "rss_mib": 252.1,
+        "rss_extra_mib": 198.0,
+        "status": "empty",
+        "complete": true,
+        "flags": [],
+        "hits": [],
+        "skipped": [],
+        "pixel_note": [],
+        "process_ms": 4589.8,
+        "ms_all": [
+          4424.3,
+          4407.4
+        ]
+      },
+      "jpeg-4000x3000-photo": {
+        "ms": 1097.2,
+        "rss_mib": 203.2,
+        "rss_extra_mib": 149.1,
+        "status": "empty",
+        "complete": true,
+        "flags": [],
+        "hits": [],
+        "skipped": [],
+        "pixel_note": [
+          "Bit-plane QR is not run on lossy pixels at default depth. --deep runs it."
+        ],
+        "process_ms": 1275.9,
+        "ms_all": [
+          1082.3,
+          1097.2
+        ]
+      },
+      "jpeg-4000x3000-texture": {
+        "ms": 1070.0,
+        "rss_mib": 206.9,
+        "rss_extra_mib": 152.7,
+        "status": "empty",
+        "complete": true,
+        "flags": [],
+        "hits": [],
+        "skipped": [],
+        "pixel_note": [
+          "Bit-plane QR is not run on lossy pixels at default depth. --deep runs it."
+        ],
+        "process_ms": 1239.1,
+        "ms_all": [
+          1051.5,
+          1070.0
+        ]
+      },
+      "decode-png-128": {
+        "ms": 823.7,
+        "rss_mib": 62.7,
+        "rss_extra_mib": 10.2,
+        "found": false,
+        "process_ms": 981.4,
+        "ms_all": [
+          822.4,
+          823.8,
+          819.3,
+          823.7,
+          836.1
+        ]
+      },
+      "decode-png-128-command": {
+        "ms": 1276.0,
+        "ms_all": [
+          1284.2,
+          1268.2,
+          1273.6,
+          1281.6,
+          1276.0
+        ],
+        "exit": 0,
+        "found": false
+      }
+    },
+    "bars": {
+      "hunt PNG 1024x1024 <= 3 s": {
+        "value": 2.062,
+        "limit": 3.0,
+        "unit": "s",
+        "ok": true
+      },
+      "hunt PNG 4000x3000 <= 20 s": {
+        "value": 4.424,
+        "limit": 20.0,
+        "unit": "s",
+        "ok": true
+      },
+      "hunt PNG 4000x3000 <= 1.5 GiB": {
+        "value": 0.25,
+        "limit": 1.5,
+        "unit": "GiB",
+        "ok": true
+      },
+      "hunt JPEG 4000x3000 <= 15 s": {
+        "value": 1.097,
+        "limit": 15.0,
+        "unit": "s",
+        "ok": true
+      },
+      "decode clean PNG 128x128 <= 1 s, in process": {
+        "value": 0.824,
+        "limit": 1.0,
+        "unit": "s",
+        "ok": true
+      },
+      "decode clean PNG 128x128 <= 1 s, whole command with report": {
+        "value": 1.276,
+        "limit": 1.0,
+        "unit": "s",
+        "ok": false
+      }
+    },
+    "runs": 3
+  },
+  "hostile": {
+    "rows": {
+      "jpeg-declares-64x34112.jpg": {
+        "ms": 52.6,
+        "rss_mib": 58.7,
+        "rss_extra_mib": 4.5,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "pixel passes",
+            "why": "JPEG scan data is too short for the declared 64x34112"
+          }
+        ],
+        "pixel_note": [
+          "pixel passes skipped: JPEG scan data is too short for the declared 64x34112",
+          "budget: pixel passes skipped (JPEG scan data is too short for the declared 64x34112)"
+        ],
+        "process_ms": 275.8,
+        "bytes": 1486,
+        "budget_note": true
+      },
+      "jpeg-declares-65500x65500.jpg": {
+        "ms": 35.2,
+        "rss_mib": 58.6,
+        "rss_extra_mib": 4.4,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "pixel passes",
+            "why": "declared 65500x65500 is over max_pixels 64000000"
+          }
+        ],
+        "pixel_note": [
+          "pixel passes skipped: declared 65500x65500 is over max_pixels 64000000",
+          "budget: pixel passes skipped (declared 65500x65500 is over max_pixels 64000000)"
+        ],
+        "process_ms": 199.6,
+        "bytes": 1486,
+        "budget_note": true
+      },
+      "png-ztxt-512mib.png": {
+        "ms": 120.2,
+        "rss_mib": 72.4,
+        "rss_extra_mib": 18.4,
+        "status": "flags",
+        "complete": false,
+        "flags": [
+          "FLAG{pixels-still-run}"
+        ],
+        "hits": [
+          "qr/bitplane-R0"
+        ],
+        "skipped": [
+          {
+            "what": "PNG zTXt chunk",
+            "why": "inflate cap 8388608 bytes per stream"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 281.7,
+        "bytes": 546369,
+        "pixel_flag_found": true,
+        "budget_note": true
+      },
+      "png-itxt-512mib.png": {
+        "ms": 119.1,
+        "rss_mib": 72.6,
+        "rss_extra_mib": 18.5,
+        "status": "flags",
+        "complete": false,
+        "flags": [
+          "FLAG{pixels-still-run}"
+        ],
+        "hits": [
+          "qr/bitplane-R0"
+        ],
+        "skipped": [
+          {
+            "what": "PNG iTXt chunk",
+            "why": "inflate cap 8388608 bytes per stream"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 282.7,
+        "bytes": 546372,
+        "pixel_flag_found": true,
+        "budget_note": true
+      },
+      "png-declares-60000x60000.png": {
+        "ms": 5.3,
+        "rss_mib": 54.4,
+        "rss_extra_mib": 0.3,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "pixel passes",
+            "why": "declared 60000x60000 is over max_pixels 64000000"
+          }
+        ],
+        "pixel_note": [
+          "pixel passes skipped: declared 60000x60000 is over max_pixels 64000000",
+          "budget: pixel passes skipped (declared 60000x60000 is over max_pixels 64000000)"
+        ],
+        "process_ms": 167.7,
+        "bytes": 24516,
+        "budget_note": true
+      },
+      "png-idat-200mib-surplus.png": {
+        "ms": 713.6,
+        "rss_mib": 132.3,
+        "rss_extra_mib": 78.1,
+        "status": "findings",
+        "complete": false,
+        "flags": [],
+        "hits": [
+          "structure/png-hidden-rows"
+        ],
+        "skipped": [
+          {
+            "what": "PNG image data past the declared rows",
+            "why": "counted 68157440 bytes, the stream holds more"
+          },
+          {
+            "what": "PNG rows past the declared height",
+            "why": "155116 of 176904 hidden rows not hunted, rebuild limit 8388608 bytes (max_inflate_bytes, the declared size, or the file size)"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 879.8,
+        "bytes": 203905,
+        "budget_note": true
+      },
+      "zip-256mib-member.zip": {
+        "ms": 30.9,
+        "rss_mib": 62.7,
+        "rss_extra_mib": 8.5,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "zip member big.bin",
+            "why": "inflate cap 8388608 bytes per stream"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 188.3,
+        "bytes": 261028,
+        "budget_note": true
+      },
+      "zip-5000-members.zip": {
+        "ms": 557.8,
+        "rss_mib": 58.4,
+        "rss_extra_mib": 4.2,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "zip members",
+            "why": "member cap 256 of 5000"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 717.6,
+        "bytes": 526684,
+        "budget_note": true
+      },
+      "zip-nested-12.zip": {
+        "ms": 5.0,
+        "rss_mib": 54.3,
+        "rss_extra_mib": 0.1,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "nested zip in zip:level8.zip",
+            "why": "depth cap 3"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 159.6,
+        "bytes": 1135,
+        "budget_note": true
+      },
+      "gzip-512mib.gz": {
+        "ms": 36.6,
+        "rss_mib": 71.1,
+        "rss_extra_mib": 16.9,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "gzip stream",
+            "why": "inflate cap 8388608 bytes per stream"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 192.8,
+        "bytes": 521844,
+        "budget_note": true
+      },
+      "pdf-flate-512mib.pdf": {
+        "ms": 78.8,
+        "rss_mib": 71.9,
+        "rss_extra_mib": 17.8,
+        "status": "empty",
+        "complete": false,
+        "flags": [],
+        "hits": [],
+        "skipped": [
+          {
+            "what": "PDF Flate stream",
+            "why": "inflate cap 8388608 bytes per stream"
+          }
+        ],
+        "pixel_note": [],
+        "process_ms": 235.2,
+        "bytes": 522293,
+        "budget_note": true
+      }
+    },
+    "bars": {
+      "JPEG declaring 64x34112 <= 2 s": {
+        "value": 0.053,
+        "limit": 2.0,
+        "unit": "s",
+        "ok": true
+      },
+      "JPEG declaring 64x34112 has a budget note": {
+        "value": true,
+        "limit": true,
+        "ok": true
+      },
+      "zTXt 512 MiB <= 1 s": {
+        "value": 0.12,
+        "limit": 1.0,
+        "unit": "s",
+        "ok": true
+      },
+      "zTXt 512 MiB <= 64 MiB extra RSS": {
+        "value": 18.4,
+        "limit": 64.0,
+        "unit": "MiB",
+        "ok": true
+      },
+      "zTXt 512 MiB pixel passes run": {
+        "value": true,
+        "limit": true,
+        "ok": true
+      },
+      "slowest hostile file <= 2 s": {
+        "value": 0.714,
+        "limit": 2.0,
+        "unit": "s",
+        "ok": true
+      },
+      "every hostile file names its skips": {
+        "value": 11,
+        "limit": 11,
+        "ok": true
+      }
+    }
+  },
+  "budget": {
+    "rows": [
+      {
+        "wall_ms": 1,
+        "elapsed_ms": 1.1,
+        "over_ms": 0.1,
+        "complete": false,
+        "skipped": [
+          "remaining passes"
+        ]
+      },
+      {
+        "wall_ms": 50,
+        "elapsed_ms": 80.1,
+        "over_ms": 30.1,
+        "complete": false,
+        "skipped": [
+          "remaining passes"
+        ]
+      },
+      {
+        "wall_ms": 250,
+        "elapsed_ms": 470.9,
+        "over_ms": 220.9,
+        "complete": false,
+        "skipped": [
+          "remaining passes"
+        ]
+      },
+      {
+        "wall_ms": 1000,
+        "elapsed_ms": 1033.3,
+        "over_ms": 33.3,
+        "complete": false,
+        "skipped": [
+          "remaining passes"
+        ]
+      }
+    ]
+  },
+  "carve": {
+    "rows": [
+      {
+        "seed": 1,
+        "ms": 1807.1,
+        "carve_hits": 0,
+        "carve_findings": 0,
+        "hits": 0,
+        "flags": 0,
+        "complete": true
+      },
+      {
+        "seed": 2,
+        "ms": 304.4,
+        "carve_hits": 0,
+        "carve_findings": 0,
+        "hits": 0,
+        "flags": 0,
+        "complete": true
+      },
+      {
+        "seed": 3,
+        "ms": 307.0,
+        "carve_hits": 0,
+        "carve_findings": 0,
+        "hits": 0,
+        "flags": 0,
+        "complete": true
+      }
+    ],
+    "bars": {
+      "carve hits on 32 MiB random = 0": {
+        "value": 0,
+        "limit": 0,
+        "ok": true
+      }
+    }
+  },
+  "decode": {
+    "n": 200,
+    "false_finds": 0,
+    "cases": [],
+    "median_ms": 821.9,
+    "max_ms": 889.0,
+    "bars": {
+      "decode false finds 0 of 200": {
+        "value": 0,
+        "limit": 0,
+        "ok": true
+      }
+    }
+  },
+  "mutation": {
+    "n": 2400,
+    "seed": 3000,
+    "seed_files": 77,
+    "unhandled": 0,
+    "pass_errors": 0,
+    "over_budget": 0,
+    "incomplete": 42,
+    "slowest": {
+      "ms": 1545.0,
+      "i": 1626,
+      "seed": "wav-spectrogram-ocr.wav",
+      "op": "splice"
+    },
+    "by_op": {
+      "truncate": 250,
+      "splice": 221,
+      "duplicate": 219,
+      "flip": 244,
+      "zero-run": 246,
+      "insert": 253,
+      "flip-head": 238,
+      "length-field": 237,
+      "delete": 240,
+      "ff-run": 252
+    },
+    "wall_ms": 54644.8,
+    "unhandled_cases": [],
+    "pass_error_cases": [],
+    "over_budget_cases": [],
+    "bars": {
+      "mutation n >= 2000": {
+        "value": 2400,
+        "limit": 2000,
+        "ok": true
+      },
+      "unhandled exceptions 0": {
+        "value": 0,
+        "limit": 0,
+        "ok": true
+      },
+      "runs over budget 0": {
+        "value": 0,
+        "limit": 0,
+        "ok": true
+      }
+    }
+  }
+}

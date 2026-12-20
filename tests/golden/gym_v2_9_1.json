@@ -1,0 +1,923 @@
+{
+ "engine": "2.9.1",
+ "commit": "5f938a1",
+ "note": "family, method, and flag per gym row as hunted by the untouched v2.9.1 pipeline. Regression guard for v3. Do not regenerate with newer code.",
+ "rows": [
+  {
+   "name": "png-tEXt-flag",
+   "flag": "FLAG{png-text-comment}",
+   "kind": "png",
+   "flags": [
+    "FLAG{png-text-comment}"
+   ],
+   "findings": [
+    [
+     "container",
+     "png-tEXt:flag",
+     true
+    ],
+    [
+     "strings",
+     "ascii-run",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "png-zTXt-flag",
+   "flag": "FLAG{png-ztxt-comment}",
+   "kind": "png",
+   "flags": [
+    "FLAG{png-ztxt-comment}"
+   ],
+   "findings": [
+    [
+     "container",
+     "png-zTXt:Comment",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "png-iTXt-flag",
+   "flag": "FLAG{png-itxt-comment}",
+   "kind": "png",
+   "flags": [
+    "FLAG{png-itxt-comment}"
+   ],
+   "findings": [
+    [
+     "container",
+     "png-iTXt:Description",
+     true
+    ],
+    [
+     "strings",
+     "ascii-run",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "jpeg-com-flag",
+   "flag": "FLAG{jpeg-com}",
+   "kind": "jpeg",
+   "flags": [
+    "FLAG{jpeg-com}"
+   ],
+   "findings": [
+    [
+     "container",
+     "jpeg-APP0",
+     false
+    ],
+    [
+     "container",
+     "jpeg-COM",
+     true
+    ],
+    [
+     "strings",
+     "ascii-run",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "trailing-zip",
+   "flag": "FLAG{trailing-zip}",
+   "kind": "png",
+   "flags": [
+    "FLAG{trailing-zip}"
+   ],
+   "findings": [
+    [
+     "carve",
+     "trailing-zip",
+     false
+    ],
+    [
+     "carve",
+     "zip-member",
+     true
+    ],
+    [
+     "carve",
+     "zip",
+     false
+    ],
+    [
+     "carve",
+     "zip-member",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "png-unknown-chunk",
+   "flag": "FLAG{unknown-chunk}",
+   "kind": "png",
+   "flags": [
+    "FLAG{unknown-chunk}"
+   ],
+   "findings": [
+    [
+     "container",
+     "png-chunk:faLg",
+     true
+    ],
+    [
+     "strings",
+     "ascii-run",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "zsteg-rgb-bit0",
+   "flag": "FLAG{zsteg-rgb-bit0}",
+   "kind": "png",
+   "flags": [
+    "FLAG{zsteg-rgb-bit0}"
+   ],
+   "findings": [
+    [
+     "zsteg",
+     "rgb-b0-msb-row",
+     true
+    ],
+    [
+     "zsteg",
+     "rgb-b0-msb-row",
+     true
+    ],
+    [
+     "zsteg",
+     "rgb-b0-msb-snake",
+     true
+    ],
+    [
+     "zsteg",
+     "rgb-b0-msb-snake",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "alpha-lsb",
+   "flag": "FLAG{alpha-lsb}",
+   "kind": "png",
+   "flags": [
+    "FLAG{alpha-lsb}"
+   ],
+   "findings": [
+    [
+     "zsteg",
+     "a-b0-msb-row",
+     true
+    ],
+    [
+     "zsteg",
+     "a-b0-msb-row",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "palette-lsb",
+   "flag": "FLAG{palette-lsb}",
+   "kind": "png",
+   "flags": [
+    "FLAG{palette-lsb}"
+   ],
+   "findings": [
+    [
+     "palette",
+     "palette-b0-msb-row",
+     true
+    ],
+    [
+     "palette",
+     "palette-b0-msb-row",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "bitplane-qr",
+   "flag": "FLAG{bitplane-qr}",
+   "kind": "png",
+   "flags": [
+    "FLAG{bitplane-qr}"
+   ],
+   "findings": [
+    [
+     "qr",
+     "bitplane-R0",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "jsteg-flag",
+   "flag": "FLAG{jsteg-ac}",
+   "kind": "jpeg",
+   "flags": [
+    "FLAG{jsteg-ac}"
+   ],
+   "findings": [
+    [
+     "container",
+     "jpeg-APP0",
+     false
+    ],
+    [
+     "container",
+     "jpeg-APP0",
+     false
+    ],
+    [
+     "jsteg",
+     "jsteg-Y-nz-zz-msb",
+     true
+    ],
+    [
+     "jsteg",
+     "jsteg-Y-nz-zz-msb",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "gif-comment",
+   "flag": "FLAG{gif-comment}",
+   "kind": "gif",
+   "flags": [
+    "FLAG{gif-comment}"
+   ],
+   "findings": [
+    [
+     "container",
+     "gif-comment",
+     true
+    ],
+    [
+     "strings",
+     "ascii-run",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "webp-xmp",
+   "flag": "FLAG{webp-xmp}",
+   "kind": "webp",
+   "flags": [
+    "FLAG{webp-xmp}"
+   ],
+   "findings": [
+    [
+     "container",
+     "webp:XMP ",
+     true
+    ],
+    [
+     "strings",
+     "ascii-run",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "bmp-r-bit0",
+   "flag": "FLAG{bmp-r-bit0}",
+   "kind": "bmp",
+   "flags": [
+    "FLAG{bmp-r-bit0}"
+   ],
+   "findings": [
+    [
+     "zsteg",
+     "r-b0-msb-row",
+     true
+    ],
+    [
+     "zsteg",
+     "r-b0-msb-row",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "zsteg-col-bit0",
+   "flag": "FLAG{zsteg-col-bit0}",
+   "kind": "png",
+   "flags": [
+    "FLAG{zsteg-col-bit0}"
+   ],
+   "findings": [
+    [
+     "zsteg",
+     "r-b0-msb-col",
+     true
+    ],
+    [
+     "zsteg",
+     "r-b0-msb-col",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-pcm16-lsb",
+   "flag": "FLAG{wav-pcm16-lsb}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-pcm16-lsb}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "pcm16-ch0-b0-fwd-msb",
+     true
+    ],
+    [
+     "audio",
+     "pcm16-ch0-b0-fwd-msb",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-pcm8-lsb",
+   "flag": "FLAG{wav-pcm8-lsb}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-pcm8-lsb}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "pcm8-ch0-b0-fwd-msb",
+     true
+    ],
+    [
+     "audio",
+     "pcm8-ch0-b0-fwd-msb",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-stereo-right",
+   "flag": "FLAG{wav-stereo-right}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-stereo-right}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "pcm16-ch1-b0-fwd-msb",
+     true
+    ],
+    [
+     "audio",
+     "pcm16-ch1-b0-fwd-msb",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-lsb-reversed",
+   "flag": "FLAG{wav-lsb-reversed}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-lsb-reversed}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "pcm16-ch0-b0-rev-msb",
+     true
+    ],
+    [
+     "audio",
+     "pcm16-ch0-b0-rev-msb",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-info-utf16",
+   "flag": "FLAG{wav-info-utf16}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-info-utf16}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "info:ICMT",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-bext-desc",
+   "flag": "FLAG{wav-bext-desc}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-bext-desc}"
+   ],
+   "findings": [
+    [
+     "strings",
+     "ascii-run",
+     true
+    ],
+    [
+     "audio",
+     "bext:description",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-ixml-utf16",
+   "flag": "FLAG{wav-ixml-utf16}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-ixml-utf16}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "ixml:text",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-spectrogram-tone",
+   "flag": "FLAG{wav-tone-bytes}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-tone-bytes}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "spectrogram-tone",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-spectrogram-qr",
+   "flag": "FLAG{wav-spectrogram-qr}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{wav-spectrogram-qr}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "spectrogram-qr",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "zip-png-ztxt",
+   "flag": "FLAG{zip-png-ztxt}",
+   "kind": "png",
+   "flags": [
+    "FLAG{zip-png-ztxt}"
+   ],
+   "findings": [
+    [
+     "carve",
+     "trailing-zip",
+     false
+    ],
+    [
+     "carve",
+     "zip-member",
+     false
+    ],
+    [
+     "container",
+     "png-zTXt:Comment",
+     true
+    ],
+    [
+     "carve",
+     "png",
+     false
+    ],
+    [
+     "carve",
+     "zip",
+     false
+    ],
+    [
+     "carve",
+     "zip-member",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "pdf-info",
+   "flag": "FLAG{pdf-info}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-info}"
+   ],
+   "findings": [
+    [
+     "strings",
+     "ascii-run",
+     true
+    ],
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-js",
+   "flag": "FLAG{pdf-js}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-js}"
+   ],
+   "findings": [
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "javascript",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-embed",
+   "flag": "FLAG{pdf-embed}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-embed}"
+   ],
+   "findings": [
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "embedded-file",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-trail",
+   "flag": "FLAG{pdf-trail}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-trail}"
+   ],
+   "findings": [
+    [
+     "strings",
+     "ascii-run",
+     true
+    ],
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "trailing",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-comment",
+   "flag": "FLAG{pdf-comment}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-comment}"
+   ],
+   "findings": [
+    [
+     "strings",
+     "ascii-run",
+     true
+    ],
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "comment",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-invisible",
+   "flag": "FLAG{pdf-invisible}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-invisible}"
+   ],
+   "findings": [
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "invisible-text",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-incremental",
+   "flag": "FLAG{pdf-old}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-old}"
+   ],
+   "findings": [
+    [
+     "strings",
+     "ascii-run",
+     true
+    ],
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "superseded",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-nested-png",
+   "flag": "FLAG{pdf-nested-png}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-nested-png}"
+   ],
+   "findings": [
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "embedded-file",
+     false
+    ],
+    [
+     "container",
+     "png-zTXt:Comment",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-objstm-info",
+   "flag": "FLAG{pdf-objstm-info}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-objstm-info}"
+   ],
+   "findings": [
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-objstm-js",
+   "flag": "FLAG{pdf-objstm-js}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-objstm-js}"
+   ],
+   "findings": [
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "javascript",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-objstm-embed",
+   "flag": "FLAG{pdf-objstm-embed}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-objstm-embed}"
+   ],
+   "findings": [
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     false
+    ],
+    [
+     "pdf",
+     "embedded-file",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "pdf-xref-free",
+   "flag": "FLAG{pdf-xref-free}",
+   "kind": "pdf",
+   "flags": [
+    "FLAG{pdf-xref-old}",
+    "FLAG{pdf-xref-free}"
+   ],
+   "findings": [
+    [
+     "strings",
+     "ascii-run",
+     true
+    ],
+    [
+     "pdf",
+     "structure",
+     false
+    ],
+    [
+     "pdf",
+     "info",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "mp3-id3",
+   "flag": "FLAG{mp3-id3}",
+   "kind": "mp3",
+   "flags": [
+    "FLAG{mp3-id3}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "id3",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "flac-comment",
+   "flag": "FLAG{flac-comment}",
+   "kind": "flac",
+   "flags": [
+    "FLAG{flac-comment}"
+   ],
+   "findings": [
+    [
+     "strings",
+     "ascii-run",
+     true
+    ],
+    [
+     "audio",
+     "flac-comment",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "flac-lsb",
+   "flag": "FLAG{flac-lsb}",
+   "kind": "flac",
+   "flags": [
+    "FLAG{flac-lsb}"
+   ],
+   "findings": [
+    [
+     "audio",
+     "pcm16-ch0-b0-fwd-msb",
+     true
+    ],
+    [
+     "audio",
+     "pcm16-ch0-b0-fwd-msb",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "wav-spectrogram-ocr",
+   "flag": "FLAG{SPEC-INK}",
+   "kind": "wav",
+   "flags": [
+    "FLAG{SPEC-INK}"
+   ],
+   "findings": [
+    [
+     "carve",
+     "jpeg",
+     false
+    ],
+    [
+     "audio",
+     "spectrogram-ocr",
+     true
+    ]
+   ]
+  }
+ ]
+}

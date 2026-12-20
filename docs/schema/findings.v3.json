@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Pitchfork-and-Torch/VeilScan/blob/main/docs/schema/findings.v3.json",
+  "title": "VeilScan hunt result, schema 3",
+  "description": "Output of `veilscan hunt PATH --json` and `findings.json`. Schema 3 adds keys to schema 2. No schema 2 key changed its name or meaning, except that `status` counts hit-tier findings only.",
+  "type": "object",
+  "required": [
+    "schema_version", "path", "sha256", "kind", "size", "elapsed_ms", "status", "summary",
+    "complete", "flag_count", "finding_count", "hit_count", "info_count",
+    "flags", "notes", "artifacts", "budget", "findings"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "path": {"type": ["string", "null"]},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "kind": {"type": "string", "description": "Kind sniffed from the bytes, not from the file name."},
+    "size": {"type": "integer", "minimum": 0},
+    "elapsed_ms": {"type": "number", "minimum": 0},
+    "status": {"enum": ["flags", "findings", "empty"], "description": "flags: a flag pattern matched. findings: at least one hit-tier finding. empty: neither."},
+    "summary": {"type": "string"},
+    "complete": {"type": "boolean", "description": "False when a budget cap stopped some work. `budget.skipped` names it."},
+    "flag_count": {"type": "integer", "minimum": 0},
+    "finding_count": {"type": "integer", "minimum": 0, "description": "Every finding, both tiers."},
+    "hit_count": {"type": "integer", "minimum": 0},
+    "info_count": {"type": "integer", "minimum": 0},
+    "flags": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "artifacts": {"type": "array", "items": {"type": "string"}, "description": "File names written beside the report."},
+    "budget": {
+      "type": "object",
+      "required": ["limits", "spent", "skipped"],
+      "properties": {
+        "limits": {
+          "type": "object",
+          "description": "null means no limit (--no-budget).",
+          "additionalProperties": {"type": ["integer", "null"]}
+        },
+        "spent": {
+          "type": "object",
+          "required": ["wall_ms", "inflate_bytes", "children"],
+          "properties": {
+            "wall_ms": {"type": "number"},
+            "inflate_bytes": {"type": "integer"},
+            "children": {"type": "integer"}
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "why"],
+            "properties": {"what": {"type": "string"}, "why": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["family", "method", "confidence", "evidence", "flag_hit", "id", "chain", "depth", "tier"],
+      "properties": {
+        "family": {"type": "string"},
+        "method": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence": {"type": "string"},
+        "flag_hit": {"type": "boolean"},
+        "text": {"type": "string"},
+        "artifact_name": {"type": "string"},
+        "offset": {"type": "integer"},
+        "length": {"type": "integer"},
+        "extra": {"type": "object"},
+        "id": {"type": "string", "description": "Unique in one result: f1, f2, ..."},
+        "parent": {"type": "string", "description": "id of the finding this one was extracted from."},
+        "chain": {"type": "array", "items": {"type": "string"}, "description": "Path from the input file: nested-file labels, then decode steps, then family/method."},
+        "depth": {"type": "integer", "minimum": 0, "description": "Nested files between the input and this finding."},
+        "tier": {"enum": ["hit", "info"], "description": "info: a standard part of the format, listed for the record. It does not change `status`."}
+      }
+    }
+  }
+}

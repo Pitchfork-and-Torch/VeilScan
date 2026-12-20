@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "engine_version": "3.0.0",
+  "note": "Expected output of veilscan.decode.decode_bytes. Regenerate with scripts/export_decode_vectors.py.",
+  "vectors": [
+    {
+      "name": "png-text-key-flag.png",
+      "sha256": "b1cbc5b078d96c1e80271d94f18b26e913c6de7495860da64f773e48c38dae12",
+      "found": true,
+      "text": "meet at the north gate",
+      "family": "container",
+      "layout": "png-tEXt:Flag",
+      "about": "PNG tEXt, key Flag"
+    },
+    {
+      "name": "png-text-key-secret.png",
+      "sha256": "915542e10765557219cec529f382579bed8125c5d418a349555276ccac856c9c",
+      "found": true,
+      "text": "the code is in the margin",
+      "family": "container",
+      "layout": "png-tEXt:Secret",
+      "about": "PNG tEXt, key Secret"
+    },
+    {
+      "name": "png-text-key-hint.png",
+      "sha256": "0399fd840f3845f922380dfcc932c32002f177356efa1f4afc8a4b971c00b3f3",
+      "found": true,
+      "text": "look under the second stone",
+      "family": "container",
+      "layout": "png-tEXt:Hint",
+      "about": "PNG tEXt, key Hint"
+    },
+    {
+      "name": "png-text-key-comment.png",
+      "sha256": "a55636bad36f2f449285f34ac98b20d757aa9438e326db70e85ccade90c7ed8e",
+      "found": true,
+      "text": "owner mark for the press kit",
+      "family": "container",
+      "layout": "png-tEXt:Comment",
+      "about": "PNG tEXt, key Comment"
+    },
+    {
+      "name": "png-ztxt-comment.png",
+      "sha256": "499422d376d72cbae56fe4c6015e1416079577272ea4c50583680130a058afc9",
+      "found": true,
+      "text": "compressed note for the editor",
+      "family": "container",
+      "layout": "png-zTXt:Comment",
+      "about": "PNG zTXt, key Comment"
+    },
+    {
+      "name": "png-itxt-description.png",
+      "sha256": "e94074000a1c00194e20aad6bd6db69cd7611a63d451078daaa86b148a47b95a",
+      "found": true,
+      "text": "a plain description of the scene",
+      "family": "container",
+      "layout": "png-iTXt:Description",
+      "about": "PNG iTXt, key Description"
+    },
+    {
+      "name": "jpeg-com.jpg",
+      "sha256": "267626c6c903cb4b88e2401226b63e674accd1eefbb484162469aed76ff4062b",
+      "found": true,
+      "text": "comment segment written by the author",
+      "family": "container",
+      "layout": "jpeg-COM",
+      "about": "JPEG COM segment"
+    },
+    {
+      "name": "lsb-framed-sentence.png",
+      "sha256": "3410dec15b80b8d8afe91eeb04695b3d24860d25c716225df73d3e27d4c85c70",
+      "found": true,
+      "text": "the quiet harbour lights are on",
+      "family": "lsb",
+      "layout": "r-bit0-msb",
+      "about": "LSB r-bit0-msb, NUL-framed sentence"
+    },
+    {
+      "name": "lsb-token.png",
+      "sha256": "d029b846a765e747d71138b16c58a145aaea3e0a19192c109dda4c8a7c0c48b6",
+      "found": true,
+      "text": "INV_WM:LEFT_EYE:2026",
+      "family": "lsb",
+      "layout": "r-bit0-msb",
+      "about": "LSB r-bit0-msb, multi-part token"
+    },
+    {
+      "name": "lsb-rgb-lsb-first.png",
+      "sha256": "425d46fe76d1f7eb182e880203e64716495470149397757482c92d77ffa160ab",
+      "found": true,
+      "text": "a second layout for the same idea",
+      "family": "lsb",
+      "layout": "rgb-bit0-lsb",
+      "about": "LSB rgb-bit0-lsb, NUL-framed sentence"
+    },
+    {
+      "name": "lsb-short-token.png",
+      "sha256": "ee95e769bcc3efa6898af5736e2308f0ad2e1372d528a0e3132af94d02b62d36",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null,
+      "about": "LSB short token PTQ:B7C: must be rejected"
+    },
+    {
+      "name": "lsb-five-chars.png",
+      "sha256": "2e2b870cb9def3ea373a853d199d9ba6e49134bcbfa1a8dfa0fde649cb2ec47a",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null,
+      "about": "LSB framed 5-character message: must be rejected"
+    },
+    {
+      "name": "bitplane-qr-patch.png",
+      "sha256": "10549011d4da371c744c8c2a2ee40c1071678db6758b7f5ca13f5d9c655a2ef3",
+      "found": true,
+      "text": "WM:QR:1",
+      "family": "qr",
+      "layout": "qr-bitplane",
+      "about": "QR code in the red LSB plane of a patch"
+    },
+    {
+      "name": "bitplane-qr-plane.png",
+      "sha256": "2f183499ce5d50d17c29a21fbd9f4347b105a0e8e59e6bbb904921b500f269db",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null,
+      "about": "QR code over the whole red LSB plane: decode reads a QR only inside an LSB hotspot, hunt reads this one"
+    },
+    {
+      "name": "wav-info-note.wav",
+      "sha256": "2db205fe52d0ea1fd8ee8b72cb4de2753da16a202dacc19add4d8cee94b8a224",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null,
+      "about": "WAV INFO note: a hunt target, keyless decode does not read it"
+    },
+    {
+      "name": "clean.png",
+      "sha256": "510df4eb380f76655c167df74628b71ba930bc8f47b3be652dfc6a3357401004",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null,
+      "about": "Clean PNG"
+    }
+  ],
+  "clean": [
+    {
+      "name": "clean/clean-000-sine.png",
+      "sha256": "2c4209f2a45085364f1776c60d84b8f1795d780267bc2020e3743ee7fce1ffaa",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-001-smooth.png",
+      "sha256": "5467af4be746074b58a97f30799b2c613e8b67714634cda91f2782168749e44b",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-002-texture.png",
+      "sha256": "2675bd6d8c225addf89838a3673aa57aafc148efb89a7e7833eb960a77ab3b97",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-003-photo.png",
+      "sha256": "a73a70892745b1c7cb149c5ee494f04774d4a70a7192eeeff1adfa2fe8076814",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-004-sine.png",
+      "sha256": "65971a8a06b5f16dac5e1780cc6594f9c399ed9236fbebd7524989c75eaf5caa",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-005-smooth.png",
+      "sha256": "150360e7970cdd0e986c4668ff503fca357f4c88f67297b6cb42f46b66ff0f9f",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-006-texture.png",
+      "sha256": "f865e1d0f3fbb2a9479ff0e5fa3ee0594483a600f4f3b1d2c2648ef54b63453d",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-007-photo.png",
+      "sha256": "c45b9e513660f71c2f77b0f161607969fa69547f255fb8cf49834ff9431b43aa",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-008-sine.png",
+      "sha256": "20a42b0ad33781ef9e73e3af310922b62a787f030bd0eaf2a16a666304bee65d",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-009-smooth.png",
+      "sha256": "08ad54a5e7347acf838f3d92cb6b2f0c5729a02bffe8e7150edaea644f8c1fcf",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-010-texture.png",
+      "sha256": "5a57bcf1d46817ab8847e86d44ae718bd6721e3551fdae035a0b890dc6772294",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-011-photo.png",
+      "sha256": "4242fc6cd65b6a7dc304b37895622864fb70716c1cd7612ce153c4af7dc94da5",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-012-sine.png",
+      "sha256": "6e0350422922880c888e5c3c6a1133f7562384aa821779399dbec16169f2cd27",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-013-smooth.png",
+      "sha256": "f6c5ce6298ffe2147944010a7d74a060de3116dfcb63a67bd3e608b8032670e2",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-014-texture.png",
+      "sha256": "5bc93c2e686bb85b260b18c15915c5d81c383bd93b0a30701e548108a8550078",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-015-photo.png",
+      "sha256": "3c4f72edf80362330c91e3683ad6d54a4c2519bf04609d1d958925a74a50151b",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-016-sine.png",
+      "sha256": "818d60755ad7d15ebbb7418017cbbbe927e8bf41abc4a906b10dd360375ef341",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-017-smooth.png",
+      "sha256": "ba3ff13050343ccf23f38816b69a7caa34edade256f2e19919b0c583a1332d9f",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-018-texture.png",
+      "sha256": "3dde34b829ffe40842a1c4c62368bdcd2f733d3f70fd2a51876a47b81f053567",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-019-photo.png",
+      "sha256": "1236ff8e610f20611fddf0313e0876a6af4973dac9abc35950b8ed0bb2b3e071",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-020-sine.png",
+      "sha256": "3abd947281ac8ad706f0eea1c72a6411332e4278411607fc574ebd861e336086",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-021-smooth.png",
+      "sha256": "22d8fd12652ed462a223a35bb7abd766c9b0fb25fbabc6f30798adefd0851c53",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-022-texture.png",
+      "sha256": "b2176c6e10b0c5327457a85148f7f6027ad8084010d80994c9f07d035b165257",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    },
+    {
+      "name": "clean/clean-023-photo.png",
+      "sha256": "af0de6d112ec50579477c9dc7b8bfb062ad6fe677df51f278ad4a9d13e05eb07",
+      "found": false,
+      "text": null,
+      "family": "none",
+      "layout": null
+    }
+  ]
+}

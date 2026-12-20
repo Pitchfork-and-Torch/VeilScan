@@ -1,0 +1,762 @@
+{
+  "schema_version": 1,
+  "engine_version": "3.0.0",
+  "engine_commit": "a1b0405a28e7a805a0c0cf288a18fba2203f9503",
+  "python": "3.12.3",
+  "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+  "manifest_curated_on": "2026-12-20",
+  "curator": "independent automated curator with no access to the hunt code",
+  "n": 15,
+  "ran": 15,
+  "totals": {
+    "default": {
+      "hit": 2,
+      "text_only": 0,
+      "n": 15
+    },
+    "deep": {
+      "hit": 2,
+      "text_only": 0,
+      "n": 15
+    },
+    "format": {
+      "hit": 2,
+      "text_only": 0,
+      "n": 15
+    }
+  },
+  "files": [
+    {
+      "index": 1,
+      "name": "01-babys-first-foren.png",
+      "sha256": "c9479855d1e4bc31fa1d10b775349a5efab4778fe15bdfbc5ee02062b5a37d8c",
+      "size": 70953,
+      "event": "BCACTF 4.0 (2023)",
+      "category": "forensics",
+      "challenge": "Baby's First Foren",
+      "flag_prefix": "bcactf",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 3,
+        "complete": true,
+        "elapsed_ms": 729.9,
+        "skipped": []
+      },
+      "kind": "png",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 3,
+        "complete": true,
+        "elapsed_ms": 1789.9,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 3,
+        "complete": true,
+        "elapsed_ms": 1079.0,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/BCACTF/bcactf-4.0/blob/main/babys-first-foren/solve.txt",
+      "technique": "flag split in three parts: PNG metadata author field + embedded zip holding a text file + LSB bits",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 2,
+      "name": "02-pico.flag.png",
+      "sha256": "20cd72c0c03a3174d5f3f800b08dad416c0bbf233b06ba4dcaa8d7e5467d3e11",
+      "size": 13438,
+      "event": "picoCTF 2022",
+      "category": "forensics",
+      "challenge": "St3g0",
+      "flag_prefix": "picoCTF",
+      "default": {
+        "hit": true,
+        "text": true,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 4,
+        "complete": false,
+        "elapsed_ms": 912.4,
+        "skipped": [
+          "bit-plane QR sweep: detector area cap at default depth; --deep runs every plane at full size"
+        ]
+      },
+      "kind": "png",
+      "deep": {
+        "hit": true,
+        "text": true,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 4,
+        "complete": true,
+        "elapsed_ms": 522.5,
+        "skipped": []
+      },
+      "format": {
+        "hit": true,
+        "text": true,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 4,
+        "complete": false,
+        "elapsed_ms": 939.2,
+        "skipped": [
+          "bit-plane QR sweep: detector area cap at default depth; --deep runs every plane at full size"
+        ]
+      },
+      "solution_source": "https://github.com/HHousen/PicoCTF-2022/blob/master/Forensics/St3g0/README.md",
+      "technique": "LSB in RGB channels, row order (zsteg b1,rgb,lsb,xy)",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 3,
+      "name": "03-ShakePNG.png",
+      "sha256": "97eb59b58cb6cc1b3eef745fc3e65c95c6dcdaad58a06a12705ce76612cdcbd5",
+      "size": 357000,
+      "event": "HeroCTF v3 (2021)",
+      "category": "stego",
+      "challenge": "ShakePNG",
+      "flag_prefix": "HERO",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 1,
+        "complete": true,
+        "elapsed_ms": 53.2,
+        "skipped": []
+      },
+      "kind": "png",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 1,
+        "complete": true,
+        "elapsed_ms": 52.9,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 1,
+        "complete": true,
+        "elapsed_ms": 120.5,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/HeroCTF/HeroCTF_v3/blob/master/Steganography/Shakepng/README.md",
+      "technique": "PNG chunks shuffled out of order; reorder chunks, flag is then readable in the picture",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 4,
+      "name": "04-elves.bmp",
+      "sha256": "e4629c5905f61eb0e84c2090a748d0620a743d0cb0a652f6359808e2f5896de2",
+      "size": 1740462,
+      "event": "ImaginaryCTF 2024",
+      "category": "forensics",
+      "challenge": "elf in front of a sunset",
+      "flag_prefix": "ictf",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 1986.8,
+        "skipped": []
+      },
+      "kind": "bmp",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 5399.3,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 2453.8,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/ImaginaryCTF/ImaginaryCTF-2024-Challenges-Public/blob/main/Forensics/elf%20in%20front%20of%20a%20sunset/readme.md",
+      "technique": "BMP header height altered; hidden rows hold an ELF executable as 8-bit grayscale; reverse the ELF to unshuffle the flag",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": true
+      }
+    },
+    {
+      "index": 5,
+      "name": "05-buildings.png",
+      "sha256": "9f5f284e29a89d2ccf112795490ea635acc9fd1e1f6999324142e4e93a77655a",
+      "size": 625219,
+      "event": "picoCTF 2019",
+      "category": "forensics",
+      "challenge": "What Lies Within",
+      "flag_prefix": "picoCTF",
+      "default": {
+        "hit": true,
+        "text": true,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 4,
+        "complete": true,
+        "elapsed_ms": 453.3,
+        "skipped": []
+      },
+      "kind": "png",
+      "deep": {
+        "hit": true,
+        "text": true,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 4,
+        "complete": true,
+        "elapsed_ms": 1586.0,
+        "skipped": []
+      },
+      "format": {
+        "hit": true,
+        "text": true,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 4,
+        "complete": true,
+        "elapsed_ms": 635.2,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/HHousen/PicoCTF-2019/blob/master/Forensics/What%20Lies%20Within/README.md",
+      "technique": "LSB in RGB channels, row order (zsteg b1,rgb,lsb,xy)",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 6,
+      "name": "06-secret.png",
+      "sha256": "27ec3ed6256e6d53bf9b18a0b07076541696dd02a7e5fa61654af2a7b59001da",
+      "size": 2707416,
+      "event": "HeroCTF v6 (2024)",
+      "category": "stego",
+      "challenge": "LSD#3",
+      "flag_prefix": "Hero",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 2572.9,
+        "skipped": []
+      },
+      "kind": "png",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 10446.5,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 3244.4,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/HeroCTF/HeroCTF_v6/blob/main/Steganography/LSD%233/README.md",
+      "technique": "LSB of the blue channel along the image diagonal (pixel (x, x), 1500 pixels)",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 7,
+      "name": "07-subpixels.png",
+      "sha256": "572cf73a691e8855abdc78ea303e22933de76db3e4aaf56678c993424aaea0e4",
+      "size": 5629256,
+      "event": "BCACTF 4.0 (2023)",
+      "category": "forensics",
+      "challenge": "Subpixels",
+      "flag_prefix": "bcactf",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 1466.2,
+        "skipped": []
+      },
+      "kind": "png",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 18306.7,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 2252.5,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/BCACTF/bcactf-4.0/blob/main/subpixels/solve.py",
+      "technique": "LSB along the main diagonal, channel cycling R, G, B by coordinate mod 3, first 256 pixels",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 8,
+      "name": "08-colorz.png",
+      "sha256": "ee6facdc76dc3718134de99aed8a0a27ee6f4954e6b952f2e5add6da1bb44d18",
+      "size": 1447471,
+      "event": "HeroCTF v4 (2022)",
+      "category": "stego",
+      "challenge": "Colorz",
+      "flag_prefix": "Hero",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": false,
+        "elapsed_ms": 2525.0,
+        "skipped": [
+          "bit-plane QR sweep: detector area cap at default depth; --deep runs every plane at full size"
+        ]
+      },
+      "kind": "png",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 8349.7,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": false,
+        "elapsed_ms": 3023.9,
+        "skipped": [
+          "bit-plane QR sweep: detector area cap at default depth; --deep runs every plane at full size"
+        ]
+      },
+      "solution_source": "https://github.com/HeroCTF/HeroCTF_v4/blob/main/Steganography/Colorz/README.md",
+      "technique": "flag drawn diagonally in almost the background color; reveal by contrast or bit-plane view",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 9,
+      "name": "09-robot.wav",
+      "sha256": "dc92777abc2bef4ebf4171d42bd77687fd6c53af74ccc04ee571dbb02a253a9b",
+      "size": 281936,
+      "event": "TJCTF 2023",
+      "category": "forensics",
+      "challenge": "beep-boop-robot",
+      "flag_prefix": "tjctf",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 1,
+        "complete": true,
+        "elapsed_ms": 1441.3,
+        "skipped": []
+      },
+      "kind": "wav",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 1,
+        "complete": true,
+        "elapsed_ms": 1421.9,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 1,
+        "complete": true,
+        "elapsed_ms": 1439.4,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/TJCSec/tjctf-2023-challenges/blob/main/forensics/beep-boop-robot/run.sh",
+      "technique": "Morse code audio",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": true
+      }
+    },
+    {
+      "index": 10,
+      "name": "10-wiretapped.wav",
+      "sha256": "156ea3e0ad937c4a9bc5b75d8749c54a2f429ded2f5cd78046a8cb60acf58f4c",
+      "size": 68836,
+      "event": "BCACTF 5.0 (2024)",
+      "category": "forensics",
+      "challenge": "Wiretapped",
+      "flag_prefix": "bcactf",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 5.2,
+        "skipped": []
+      },
+      "kind": "wav",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 5.0,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 2.1,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/BCACTF/bcactf-5.0/blob/main/wiretapped/solve.txt",
+      "technique": "pcapng capture wrapped in a WAV header; first flag part in a TCP chat, second part drawn in a JPEG sent over HTTP",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": true
+      }
+    },
+    {
+      "index": 11,
+      "name": "11-melody.wav",
+      "sha256": "e6237d8d562ca6935f0d5b73069d7cefaa9dbce664e591433b3b6afd3e1b7c7c",
+      "size": 19404046,
+      "event": "BCACTF 5.0 (2024)",
+      "category": "forensics",
+      "challenge": "Mysterious Melody",
+      "flag_prefix": "bcactf",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 196.1,
+        "skipped": []
+      },
+      "kind": "wav",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 199.4,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 276.8,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/BCACTF/bcactf-5.0/blob/main/mysterious-melody/solve.txt",
+      "technique": "each musical note is a hex digit (scale played at the start); transcribe notes, hex to ASCII",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 12,
+      "name": "12-contract.pdf",
+      "sha256": "b496b3fadc30673412b7205f04b4249e732bb17d63f97661ae8046aa132109cb",
+      "size": 419588,
+      "event": "UTCTF 2024",
+      "category": "forensics",
+      "challenge": "Contracts",
+      "flag_prefix": "utflag",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 4,
+        "complete": true,
+        "elapsed_ms": 1265.2,
+        "skipped": []
+      },
+      "kind": "pdf",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 4,
+        "complete": true,
+        "elapsed_ms": 15725.8,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "findings",
+        "flags_reported": 0,
+        "hit_count": 4,
+        "complete": true,
+        "elapsed_ms": 1258.5,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/utisss/UTCTF-24/blob/main/forensics-wizardry/writeup.md",
+      "technique": "PDF incremental save; an earlier revision holds the flag as a signature image",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": true
+      }
+    },
+    {
+      "index": 13,
+      "name": "13-NicePDF.pdf",
+      "sha256": "1a8efdf230a340c83e7ad849dd6e02e3f69c3c9acb66d9315b2e4cad4cb9fc82",
+      "size": 78257,
+      "event": "HeroCTF v3 (2021)",
+      "category": "stego",
+      "challenge": "NicePDF",
+      "flag_prefix": "Hero",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 18.8,
+        "skipped": []
+      },
+      "kind": "pdf",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 18.2,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 17.8,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/HeroCTF/HeroCTF_v3/blob/master/Steganography/NicePDF/README.md",
+      "technique": "white-on-white characters scattered in the PDF text; select all and join the hidden characters",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    },
+    {
+      "index": 14,
+      "name": "14-export.zip",
+      "sha256": "6d369db879e2cac67f821e8b4459590003f3b81224d1b2d4a2ccddf8273a91b9",
+      "size": 6014405,
+      "event": "BuckeyeCTF 2023",
+      "category": "forensics",
+      "challenge": "Birdwatching",
+      "flag_prefix": "bctf",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 33,
+        "complete": false,
+        "elapsed_ms": 24721.0,
+        "skipped": [
+          "bit-plane QR sweep: detector area cap at default depth; --deep runs every plane at full size"
+        ]
+      },
+      "kind": "zip",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 33,
+        "complete": true,
+        "elapsed_ms": 40013.0,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "flags",
+        "flags_reported": 1,
+        "hit_count": 33,
+        "complete": false,
+        "elapsed_ms": 27644.5,
+        "skipped": [
+          "bit-plane QR sweep: detector area cap at default depth; --deep runs every plane at full size"
+        ]
+      },
+      "solution_source": "https://github.com/cscosu/buckeyectf-2023-public/blob/master/forensics-birdwatching/solve.md",
+      "technique": "zip of 18 bird photos; identify each bird's US state, initials spell the flag (non-state birds are underscores)",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": true
+      }
+    },
+    {
+      "index": 15,
+      "name": "15-mystery",
+      "sha256": "3506ace6df3753b5de9d44798d208104b14b71a917fdbf8040aa8a385069aac5",
+      "size": 202940,
+      "event": "picoCTF 2019",
+      "category": "forensics",
+      "challenge": "c0rrupt",
+      "flag_prefix": "picoCTF",
+      "default": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 27.0,
+        "skipped": []
+      },
+      "kind": "unknown",
+      "deep": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 4.9,
+        "skipped": []
+      },
+      "format": {
+        "hit": false,
+        "text": false,
+        "status": "empty",
+        "flags_reported": 0,
+        "hit_count": 0,
+        "complete": true,
+        "elapsed_ms": 5.8,
+        "skipped": []
+      },
+      "solution_source": "https://github.com/HHousen/PicoCTF-2019/blob/master/Forensics/c0rrupt/README.md",
+      "technique": "corrupted PNG (signature, chunk types, CRC, chunk length) must be repaired; flag is readable in the repaired picture",
+      "needs": {
+        "needs_password": false,
+        "needs_key": false,
+        "needs_dedicated_external_tool": false
+      }
+    }
+  ]
+}
