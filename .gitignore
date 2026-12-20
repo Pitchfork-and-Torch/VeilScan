@@ -35,3 +35,6 @@ htmlcov/
 
 .orbit/
 .wrangler/
+
+macos/.build/
+macos/dist/
