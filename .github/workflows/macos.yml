@@ -1,0 +1,56 @@
+name: macos
+on:
+  push:
+    branches: [main]
+    paths:
+      - "macos/**"
+      - "src/**"
+      - "configs/**"
+      - "checkpoints/**"
+      - "pyproject.toml"
+      - ".github/workflows/macos.yml"
+  pull_request:
+    paths:
+      - "macos/**"
+      - "src/**"
+      - "configs/**"
+      - "checkpoints/**"
+      - "pyproject.toml"
+      - ".github/workflows/macos.yml"
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      # build_app.sh copies the interpreter behind .venv into the app, so it has
+      # to be a standalone Python 3.12 and not the one that ships with macOS.
+      UV_PYTHON_PREFERENCE: only-managed
+    steps:
+      - uses: actions/checkout@v7
+      - name: Python 3.12 and VeilScan
+        run: |
+          brew install uv
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e .
+      - name: Check the entitlements and scripts
+        run: |
+          plutil -lint macos/VeilScan.entitlements macos/VeilScanHelper.entitlements macos/Info.plist
+          bash -n macos/build_app.sh macos/verify_app.sh macos/package_mas.sh
+      - name: Build the app
+        run: macos/build_app.sh
+      - name: Verify the sandboxed app
+        timeout-minutes: 12
+        run: macos/verify_app.sh
+      - name: Verify again under the hardened runtime
+        timeout-minutes: 12
+        run: macos/verify_app.sh --hardened --no-gui
+      - name: Dry run of the App Store packaging
+        timeout-minutes: 5
+        run: |
+          touch "$RUNNER_TEMP/placeholder.provisionprofile"
+          macos/package_mas.sh --dry-run --skip-build \
+            --app-identity "Apple Distribution: Example (TEAMID1234)" \
+            --installer-identity "3rd Party Mac Developer Installer: Example (TEAMID1234)" \
+            --profile "$RUNNER_TEMP/placeholder.provisionprofile" > "$RUNNER_TEMP/dry-run.log"
+          grep -v "codesign --force" "$RUNNER_TEMP/dry-run.log"
+          echo "codesign commands: $(grep -c "codesign --force" "$RUNNER_TEMP/dry-run.log")"
