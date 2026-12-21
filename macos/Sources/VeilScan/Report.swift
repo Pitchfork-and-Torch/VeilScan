@@ -236,10 +236,10 @@ extension BatchRow {
 
 extension DecodeBody {
     init(_ object: [String: Any]) {
-        let hotspots = object.dictionaries("hotspots").enumerated().map { index, spot in
+        let hotspots: [HotspotRect] = object.dictionaries("hotspots").enumerated().map { index, spot in
             let x = spot.int("x") ?? 0
             let y = spot.int("y") ?? 0
-            HotspotRect(
+            return HotspotRect(
                 id: "\(index)-\(x)-\(y)",
                 x: x,
                 y: y,
