@@ -79,8 +79,6 @@ class DecodeResult:
             "hotspots": [h.to_json() for h in self.hotspots[:8]],
             "candidates": [c.to_json() for c in self.candidates[:5]],
         }
-        if self.location_map is not None:
-            d["location_map"] = self.location_map
         return d
 
 

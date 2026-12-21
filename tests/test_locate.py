@@ -53,6 +53,8 @@ def test_scan_and_decode_attach_location_map() -> None:
     scan = analyze(rgb, detectors=["chi_square", "bitplane", "rs_analysis"])
     assert dec.location_map is not None
     assert scan.location_map is not None
+    assert "location_map" not in dec.to_json()
+    assert "location_map" in scan.to_json()
     assert dec.location_map["grid_shape"] == [16, 16]
     assert "lsb" in scan.location_map["channels"]
     vis = render_location_overlay(rgb, dec.location_map)
