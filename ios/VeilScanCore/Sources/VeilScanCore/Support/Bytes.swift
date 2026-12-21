@@ -118,7 +118,7 @@ extension Array where Element == UInt8 {
 
     /// Python `bytes.decode("utf-8")`. Nil when the bytes are not valid UTF-8.
     public func utf8String() -> String? {
-        String(validating: self, as: UTF8.self)
+        String(bytes: self, encoding: .utf8)
     }
 
     /// Python `bytes.decode("utf-8", "replace")`.
