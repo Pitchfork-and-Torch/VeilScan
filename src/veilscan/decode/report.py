@@ -398,7 +398,7 @@ def _version() -> str:
 
         return __version__
     except Exception:
-        return "3.0.0"
+        return "3.1.0"
 
 
 def default_report_path(source: str | Path) -> Path:

@@ -13,7 +13,7 @@ from veilscan.locate import (
 )
 from veilscan.types import DetectionResult, EnsembleResult
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 __all__ = [
     "analyze",
     "analyze_images",

@@ -157,6 +157,10 @@ check_entitlements_files() {
       [[ -z "$(plist_value "$file" "$key")" ]] \
         || die "$file contains $key. VeilScan ships with no network access. Remove the key."
     done
+    for key in com.apple.security.cs.allow-jit com.apple.security.cs.allow-unsigned-executable-memory; do
+      [[ -z "$(plist_value "$file" "$key")" ]] \
+        || die "$file contains $key. VeilScan does not ship a JIT entitlement. Remove the key."
+    done
     [[ -z "$(plist_value "$file" com.apple.security.get-task-allow)" ]] \
       || die "$file contains com.apple.security.get-task-allow, which the App Store rejects."
   done
@@ -164,7 +168,7 @@ check_entitlements_files() {
     || die "$APP_ENTITLEMENTS does not grant com.apple.security.files.user-selected.read-write."
   [[ "$(plist_value "$HELPER_ENTITLEMENTS" com.apple.security.inherit)" == "true" ]] \
     || die "$HELPER_ENTITLEMENTS does not set com.apple.security.inherit."
-  echo "Entitlements files are valid, sandboxed, and have no network key."
+  echo "Entitlements files are valid, sandboxed, and have no network or JIT key."
 }
 
 require_inputs() {
@@ -348,7 +352,13 @@ verify_package() {
     && echo "app sandbox is on" || problem "the app is not sandboxed"
   json_has_true "$app_json" com.apple.security.files.user-selected.read-write \
     && echo "user-selected read and write is granted" || problem "the app lacks user-selected file access"
-  for key in com.apple.security.network.client com.apple.security.network.server com.apple.security.get-task-allow; do
+  for key in \
+    com.apple.security.network.client \
+    com.apple.security.network.server \
+    com.apple.security.get-task-allow \
+    com.apple.security.cs.allow-jit \
+    com.apple.security.cs.allow-unsigned-executable-memory
+  do
     json_has_key "$app_json" "$key" && problem "the app has $key" || echo "no $key"
   done
   for key in com.apple.application-identifier com.apple.developer.team-identifier; do
@@ -384,6 +394,8 @@ verify_package() {
       json_has_true "$json" com.apple.security.inherit || problem "$path does not inherit the app sandbox"
       json_has_key "$json" com.apple.security.network.client && problem "$path has a network entitlement"
       json_has_key "$json" com.apple.security.network.server && problem "$path has a network entitlement"
+      json_has_key "$json" com.apple.security.cs.allow-jit && problem "$path has a JIT entitlement"
+      json_has_key "$json" com.apple.security.cs.allow-unsigned-executable-memory && problem "$path has a JIT entitlement"
     else
       libs=$((libs + 1))
     fi

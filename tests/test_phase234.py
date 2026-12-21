@@ -10,7 +10,7 @@ from veilscan.types import SCHEMA_VERSION
 
 
 def test_version() -> None:
-    assert __version__ == "3.0.0"
+    assert __version__ == "3.1.0"
 
 
 def test_schema_version_json() -> None:

@@ -178,4 +178,4 @@ def _ver() -> str:
 
         return __version__
     except Exception:
-        return "3.0.0"
+        return "3.1.0"

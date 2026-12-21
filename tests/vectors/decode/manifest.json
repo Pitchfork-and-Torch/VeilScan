@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "engine_version": "3.0.0",
+  "engine_version": "3.1.0",
   "note": "Expected output of veilscan.decode.decode_bytes. Regenerate with scripts/export_decode_vectors.py.",
   "vectors": [
     {

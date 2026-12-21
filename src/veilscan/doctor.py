@@ -45,8 +45,9 @@ def run_doctor(cfg: VeilConfig | None = None) -> dict[str, Any]:
         "warnings": [],
     }
     try:
-        import torch
+        from veilscan.torch_runtime import import_torch
 
+        torch = import_torch()
         report["torch"] = getattr(torch, "__version__", "unknown")
         report["cuda"] = bool(torch.cuda.is_available())
         if report["cuda"]:

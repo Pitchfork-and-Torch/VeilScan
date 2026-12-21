@@ -32,9 +32,11 @@ class WMDDetector(BaseDetector):
 
 def _wmd_one(image: np.ndarray, refs: list[np.ndarray], device: str, steps: int = 8) -> tuple[float, dict]:
     import cv2
-    import torch
 
     from veilscan.models.wmd_net import WMDNet
+    from veilscan.torch_runtime import import_torch
+
+    torch = import_torch()
 
     def prep(im: np.ndarray) -> torch.Tensor:
         im = cv2.resize(im, (96, 96), interpolation=cv2.INTER_AREA)
@@ -78,9 +80,11 @@ def wmd_prune_scan(
     if not suspects or not refs:
         raise ValueError("WMD prune needs suspects and clean references")
     import cv2
-    import torch
 
     from veilscan.models.wmd_net import WMDNet
+    from veilscan.torch_runtime import import_torch
+
+    torch = import_torch()
 
     def prep(im: np.ndarray) -> torch.Tensor:
         im = cv2.resize(im, (64, 64), interpolation=cv2.INTER_AREA)

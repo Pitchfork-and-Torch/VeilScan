@@ -266,7 +266,7 @@ def convert(name: str, wrapper: nn.Module, out_dir: Path, precision: str, source
     mlmodel.short_description = description
     mlmodel.author = "Pitchfork-and-Torch"
     mlmodel.license = "LicenseRef-SourceAvailable-AllRightsReserved"
-    mlmodel.version = "3.0.0"
+    mlmodel.version = "3.1.0"
     mlmodel.input_description["pixels"] = "One 128 x 128 window, planar R, G, B, values 0...255."
     mlmodel.output_description["logit"] = "Presence logit. The detector score is sigmoid(logit)."
     mlmodel.user_defined_metadata["veilscan.checkpoint"] = f"{name}.pt"
