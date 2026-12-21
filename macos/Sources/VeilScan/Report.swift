@@ -43,6 +43,19 @@ struct DecodeCandidate: Identifiable {
     var framed: Bool
 }
 
+struct HotspotRect: Identifiable {
+    var id: String
+    var x: Int
+    var y: Int
+    var w: Int
+    var h: Int
+    var corr: Double
+
+    var label: String {
+        "x=\(x) y=\(y) \(w)x\(h)  corr \(Format.number(corr))"
+    }
+}
+
 struct DecodeBody {
     var found: Bool
     var family: String
@@ -51,7 +64,7 @@ struct DecodeBody {
     var confidence: Double
     var kind: String
     var notes: [String]
-    var hotspots: [String]
+    var hotspots: [HotspotRect]
     var candidates: [DecodeCandidate]
 }
 
@@ -223,13 +236,17 @@ extension BatchRow {
 
 extension DecodeBody {
     init(_ object: [String: Any]) {
-        let hotspots = object.dictionaries("hotspots").map { spot -> String in
+        let hotspots: [HotspotRect] = object.dictionaries("hotspots").enumerated().map { index, spot in
             let x = spot.int("x") ?? 0
             let y = spot.int("y") ?? 0
-            let w = spot.int("w") ?? 0
-            let h = spot.int("h") ?? 0
-            let corr = spot.double("corr") ?? 0
-            return "x=\(x) y=\(y) \(w)x\(h)  corr \(Format.number(corr))"
+            return HotspotRect(
+                id: "\(index)-\(x)-\(y)",
+                x: x,
+                y: y,
+                w: spot.int("w") ?? 0,
+                h: spot.int("h") ?? 0,
+                corr: spot.double("corr") ?? 0
+            )
         }
         let candidates = object.dictionaries("candidates").enumerated().map { index, row in
             DecodeCandidate(

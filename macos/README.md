@@ -1,6 +1,6 @@
 # VeilScan for Mac
 
-VeilScan.app is a desktop window for VeilScan 3.0.0. It checks an image for an invisible watermark, reads keyless plaintext, and hunts a file or a folder for hidden text. It does not remove a watermark.
+VeilScan.app is a desktop window for VeilScan 3.1.0. It checks an image for an invisible watermark, reads keyless plaintext, hunts a file or a folder for hidden text, and can hide a message you can read back. It does not remove a watermark.
 
 The window runs the same local commands as the terminal. Nothing is uploaded. The app runs in App Sandbox with no network entitlement, so macOS refuses every connection from the app and from the engine it starts.
 
@@ -59,12 +59,22 @@ Build first. Verify does not rebuild.
 
 ## Using the window
 
-Drop a file or folder, or use Open and Open Folder. Pick a mode:
+The window has two sections. Inspect checks a file. Hide writes a message into a copy you choose, then reads that copy back.
 
-- Scan asks whether an image contains an invisible watermark. A folder scans every image in it.
-- Decode recovers keyless plaintext from one image.
+Drop a file or folder, or use Open and Open Folder. In Inspect, pick a mode:
+
+- Scan asks whether an image contains an invisible watermark. A folder scans every image in it. On a single image, Location map draws where LSB mix, local detail, and readable hidden bytes sit, with a channel and region chart. Turn the map off with the toggle.
+- Decode recovers keyless plaintext from one image. The same map is available, and orange frames mark decode windows from the report.
 - Hunt extracts hidden text and metadata from one file.
 - Case hunts every file in a folder. If you give Case a single file, the window hunts that file and says so.
+
+Hide takes one image or file. Type a message, add a passphrase if you want the message sealed, and pick a method:
+
+- Image LSB writes the message into the lowest pixel bits and saves a lossless PNG.
+- PNG chunk stores the message in a text chunk. An existing PNG keeps its pixels.
+- File trailer appends a block with a magic header and a checksum. The original bytes stay in place.
+
+Save hidden file writes the copy, then reads it back and says whether the message matches. A passphrase uses AES-GCM. Leave it blank to store the message in the clear. Hide does not remove a watermark.
 
 Run starts the job. Cancel stops it. The log shows the engine's progress. Export JSON saves the report the engine printed. Copy JSON puts that same text on the clipboard.
 
@@ -124,7 +134,7 @@ A dry run prints every step and every command. It builds nothing, signs nothing,
 ### Build, sign, and package
 
 ```bash
-macos/package_mas.sh --build-number 3.0.1
+macos/package_mas.sh --build-number 3.1.0
 ```
 
 The three values can also be flags: `--app-identity`, `--installer-identity`, and `--profile`. If one is missing the script says which, and stops before it builds or signs anything. It also stops when the profile is not a Mac App Store profile for this app, and when an entitlements file would give the app network access.
@@ -134,7 +144,7 @@ What the script does, in order:
 1. Builds `macos/dist/VeilScan.app` with `macos/build_app.sh`. Pass `--skip-build` to reuse the one you have.
 2. Copies it to `macos/dist/mas/VeilScan.app`.
 3. Embeds the profile as `Contents/embedded.provisionprofile`.
-4. Sets the build number, when `--build-number` is given. App Store Connect wants a higher number for every upload of the same version. The app's `CFBundleVersion` is `3.0.1`.
+4. Sets the build number, when `--build-number` is given. App Store Connect wants a higher number for every upload of the same version. The app's `CFBundleVersion` is `3.1.0`.
 5. Removes one piece of text that the App Store upload check rejects. See "App Store text check" below.
 6. Signs inside out with the hardened runtime and a secure timestamp. Every library is signed first. Then every helper executable, with `macos/VeilScanHelper.entitlements`. Then the app, with `macos/VeilScan.entitlements` plus the team and app identifiers read from the profile.
 7. Builds `macos/dist/VeilScan-MAS.pkg` with `productbuild` and signs it with the installer identity.
