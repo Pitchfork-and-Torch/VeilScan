@@ -38,3 +38,11 @@ htmlcov/
 
 macos/.build/
 macos/dist/
+
+ios/**/.build/
+ios/**/.swiftpm/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+ios/DerivedData/
+ios/build/
+!ios/**/*.png

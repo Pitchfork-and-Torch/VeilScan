@@ -1,0 +1,327 @@
+[
+  {
+    "file": "alpha.webp",
+    "format": "WEBP",
+    "mode": "RGBA",
+    "size": [
+      6,
+      4
+    ],
+    "pixels": "1f211ef40d46e843c6efbcac4b67daae2fbd2f8e1818b72d5a8bcba842be7958",
+    "rgb": "193e7bc8ff179e3e1945d8a6a24339eccea91edfc399b9a7c8f8bbad2a413c9b",
+    "rgba": "1f211ef40d46e843c6efbcac4b67daae2fbd2f8e1818b72d5a8bcba842be7958",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "RGBA",
+        "size": [
+          6,
+          4
+        ],
+        "pixels": "1f211ef40d46e843c6efbcac4b67daae2fbd2f8e1818b72d5a8bcba842be7958"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "anim.gif",
+    "format": "GIF",
+    "mode": "P",
+    "size": [
+      6,
+      4
+    ],
+    "pixels": "01869cdcd8a43707dbafb00e07360e5b376e84cde2c989a69b3d162e151b64af",
+    "rgb": "3967a26beb2430082774147c41407f3b2a253b8685c4006b74fa226c26268c41",
+    "rgba": "18d45afd1ede8a17306e394ccf182a5b9434db27d95b0c4bfc5b5fdf0e0d2f42",
+    "n_frames": 2,
+    "frames": [
+      {
+        "mode": "P",
+        "size": [
+          6,
+          4
+        ],
+        "pixels": "01869cdcd8a43707dbafb00e07360e5b376e84cde2c989a69b3d162e151b64af"
+      },
+      {
+        "mode": "RGB",
+        "size": [
+          6,
+          4
+        ],
+        "pixels": "9f39f21c1787218789798fc60670b87846f4f6b52fa3a7841669b698483a9187"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "anim.webp",
+    "format": "WEBP",
+    "mode": "RGBA",
+    "size": [
+      4,
+      4
+    ],
+    "pixels": "fec0f57de0b19bc7dacb5b0fc3de7b56fc68dfdbeeebc8f9f4c506bf6e821c77",
+    "rgb": "6cae923c31eb3c6c3e67ad92cfd16f6f0ee3886bd63adc9173dc7a4ce5bc087a",
+    "rgba": "fec0f57de0b19bc7dacb5b0fc3de7b56fc68dfdbeeebc8f9f4c506bf6e821c77",
+    "n_frames": 2,
+    "frames": [
+      {
+        "mode": "RGBA",
+        "size": [
+          4,
+          4
+        ],
+        "pixels": "fec0f57de0b19bc7dacb5b0fc3de7b56fc68dfdbeeebc8f9f4c506bf6e821c77"
+      },
+      {
+        "mode": "RGBA",
+        "size": [
+          4,
+          4
+        ],
+        "pixels": "b42f5e34a7b399b75ceb253c408acdf1465cf32722c4d9d7b917a5839ec996c4"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "cmyk.tif",
+    "format": "TIFF",
+    "mode": "CMYK",
+    "size": [
+      3,
+      2
+    ],
+    "pixels": "a8e8f09c9408027480f3f172e32b25a6af5b0d5684c9a75cf897ffa63559b3b5",
+    "rgb": "8ad8ffa39ff7032193a7d41fe7c68591d858a55a40072a361b7061556de77365",
+    "rgba": "78bd2bd388f373d0ed1c0e7dba4c257a3761930f7b709052ce980ea1569d7a2e",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "CMYK",
+        "size": [
+          3,
+          2
+        ],
+        "pixels": "a8e8f09c9408027480f3f172e32b25a6af5b0d5684c9a75cf897ffa63559b3b5"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "lossless.webp",
+    "format": "WEBP",
+    "mode": "RGB",
+    "size": [
+      8,
+      6
+    ],
+    "pixels": "dfd25e57228d3fc4f0002d9c99ff829364d5ec5134ef14e33d3070acae323ef0",
+    "rgb": "dfd25e57228d3fc4f0002d9c99ff829364d5ec5134ef14e33d3070acae323ef0",
+    "rgba": "7d68b324b43e33bec44b11ffd91c2aa88be6c08359a66cdf25b046dab78d3a17",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "RGB",
+        "size": [
+          8,
+          6
+        ],
+        "pixels": "dfd25e57228d3fc4f0002d9c99ff829364d5ec5134ef14e33d3070acae323ef0"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "lossy.webp",
+    "format": "WEBP",
+    "mode": "RGB",
+    "size": [
+      8,
+      6
+    ],
+    "pixels": "07e361afbd0b01fe1b2b60d132a6c468954c061918b744f89812e5199a8099ca",
+    "rgb": "07e361afbd0b01fe1b2b60d132a6c468954c061918b744f89812e5199a8099ca",
+    "rgba": "ff33886d37bb3e2b03df1cfc4a86b5065befed7b11f042570d33ce59e0b6c26d",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "RGB",
+        "size": [
+          8,
+          6
+        ],
+        "pixels": "07e361afbd0b01fe1b2b60d132a6c468954c061918b744f89812e5199a8099ca"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "orient.png",
+    "format": "PNG",
+    "mode": "RGB",
+    "size": [
+      4,
+      6
+    ],
+    "pixels": "85229186bfde22937630c22a854293da2593c073d850786453ea552bc85d1f13",
+    "rgb": "85229186bfde22937630c22a854293da2593c073d850786453ea552bc85d1f13",
+    "rgba": "29df7436f355104e2961148616130f632b96a2d952cd6128b25843c10fbad3e4",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "RGB",
+        "size": [
+          4,
+          6
+        ],
+        "pixels": "85229186bfde22937630c22a854293da2593c073d850786453ea552bc85d1f13"
+      }
+    ],
+    "orientation": 6,
+    "transposed": {
+      "mode": "RGB",
+      "size": [
+        6,
+        4
+      ],
+      "pixels": "4c0a2aa949d783ea7b95427e690963b33d24e8dcba9e7d721bfd7a4c203dbb77",
+      "rgb": "4c0a2aa949d783ea7b95427e690963b33d24e8dcba9e7d721bfd7a4c203dbb77"
+    }
+  },
+  {
+    "file": "pages.tif",
+    "format": "TIFF",
+    "mode": "L",
+    "size": [
+      3,
+      2
+    ],
+    "pixels": "5545576e12a46b3b75064a81d093c41d95e2f1be6df7360ad4e8e519a0b7759f",
+    "rgb": "0f9d8de6e9af2d2073e8e6cf6a8749a071c162335bbd67b7cc2e1489d9c314a5",
+    "rgba": "b0df2ab606be0f433ee6e550a3672496553a3f79b0887cc858f13c17a9d6892d",
+    "n_frames": 2,
+    "frames": [
+      {
+        "mode": "L",
+        "size": [
+          3,
+          2
+        ],
+        "pixels": "5545576e12a46b3b75064a81d093c41d95e2f1be6df7360ad4e8e519a0b7759f"
+      },
+      {
+        "mode": "L",
+        "size": [
+          3,
+          2
+        ],
+        "pixels": "50f2545153ae14f41c6d335407269b9cb1c549373aa7a87411ed4b7e7e6c2297"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "pal.bmp",
+    "format": "BMP",
+    "mode": "P",
+    "size": [
+      4,
+      3
+    ],
+    "pixels": "fff3a9bcdd37363d703c1c4f9512533686157868f0d4f16a0f02d0f1da24f9a2",
+    "rgb": "eff2406a7340d1ebb56ce606343fbad30f807cbe2a065fc63521f96c4b0be81b",
+    "rgba": "e4088a907e8378c845d17db94f01afea39c51deb725017b1fd1479639d42e309",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "P",
+        "size": [
+          4,
+          3
+        ],
+        "pixels": "fff3a9bcdd37363d703c1c4f9512533686157868f0d4f16a0f02d0f1da24f9a2"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "rgb.bmp",
+    "format": "BMP",
+    "mode": "RGB",
+    "size": [
+      5,
+      3
+    ],
+    "pixels": "791fad10554013e12268351b676601d145b2ed26bb05603a6fdf3e7c61a12559",
+    "rgb": "791fad10554013e12268351b676601d145b2ed26bb05603a6fdf3e7c61a12559",
+    "rgba": "28e40e88298b36e6caffb298c93cbab358faef88d20d74dc6948bd1f72dc8753",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "RGB",
+        "size": [
+          5,
+          3
+        ],
+        "pixels": "791fad10554013e12268351b676601d145b2ed26bb05603a6fdf3e7c61a12559"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "rgb.tif",
+    "format": "TIFF",
+    "mode": "RGB",
+    "size": [
+      5,
+      4
+    ],
+    "pixels": "45118e8db959c5efa43e6e6a8435c25e74a4db4d4277db7830eedeb18cf8200b",
+    "rgb": "45118e8db959c5efa43e6e6a8435c25e74a4db4d4277db7830eedeb18cf8200b",
+    "rgba": "f477a93b9e1c36dc1a395b908f11e87a6e5feb1f54150700786b993fbdec261b",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "RGB",
+        "size": [
+          5,
+          4
+        ],
+        "pixels": "45118e8db959c5efa43e6e6a8435c25e74a4db4d4277db7830eedeb18cf8200b"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "still.gif",
+    "format": "GIF",
+    "mode": "P",
+    "size": [
+      6,
+      4
+    ],
+    "pixels": "01869cdcd8a43707dbafb00e07360e5b376e84cde2c989a69b3d162e151b64af",
+    "rgb": "3967a26beb2430082774147c41407f3b2a253b8685c4006b74fa226c26268c41",
+    "rgba": "18d45afd1ede8a17306e394ccf182a5b9434db27d95b0c4bfc5b5fdf0e0d2f42",
+    "n_frames": 1,
+    "frames": [
+      {
+        "mode": "P",
+        "size": [
+          6,
+          4
+        ],
+        "pixels": "01869cdcd8a43707dbafb00e07360e5b376e84cde2c989a69b3d162e151b64af"
+      }
+    ],
+    "orientation": null
+  },
+  {
+    "file": "trunc.webp",
+    "error": "could not create decoder object"
+  }
+]

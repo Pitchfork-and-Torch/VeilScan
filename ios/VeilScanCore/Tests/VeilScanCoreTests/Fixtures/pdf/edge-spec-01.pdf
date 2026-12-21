@@ -1,0 +1,49 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R  >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>
+endobj
+4 0 obj
+<<  /Length 16 >>
+stream
+BT (Hello) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Title (Note) >>
+endobj
+6 0 obj
+<< /UF (uf.txt) /F (f.txt) /EF << /F 7 0 R >> >>
+endobj
+7 0 obj
+<<  /Length 18 >>
+stream
+seven FLAG{spec-1}
+endstream
+endobj
+8 0 obj
+<< /Type /EmbeddedFile /Length 5 >>
+stream
+eight
+endstream
+endobj
+9 0 obj
+<< /F 7 0 R >>
+endobj
+7 0 obj
+<<  /Length 11 >>
+stream
+seven again
+endstream
+endobj
+trailer
+<< /Root 1 0 R /Info 5 0 R >>
+startxref
+0
+%%EOF
