@@ -212,9 +212,13 @@ macos/verify_app.sh --hardened
 
 ### Hardened runtime
 
-`package_mas.sh` signs with the hardened runtime. The helper entitlements do not include `com.apple.security.cs.allow-unsigned-executable-memory`, and the app does not need it. The PyTorch and OpenCV builds in the bundle do not write machine code at run time.
+`package_mas.sh` signs with the hardened runtime. The helper entitlements do not include `com.apple.security.cs.allow-unsigned-executable-memory` or `com.apple.security.cs.allow-jit`.
 
-`macos/verify_app.sh --hardened` is the check. It signs a copy of the app with the hardened runtime and without that key, then runs Scan with every detector, Decode, Hunt, Case, and a folder Scan through it. Run it again when you change the bundled libraries. If a library ever does need the key, that check fails when the library loads.
+PyTorch's oneDNN library writes machine code at run time. On Apple silicon its allocator asks macOS for a JIT page. The hardened runtime refuses that call unless the process has `com.apple.security.cs.allow-jit`. Apple allows that entitlement for a Mac App Store app, and it permits one JIT region in the process. oneDNN asks for a region per kernel, so the entitlement does not cover a scan, and this app does not request it. `com.apple.security.cs.allow-unsigned-executable-memory` is not part of the App Store build.
+
+Before a detector uses PyTorch, VeilScan tries to allocate one JIT page. When macOS refuses, oneDNN is turned off and PyTorch uses its other kernels. Scan and a folder scan still finish. Decode, hunt, and case do not load PyTorch.
+
+`macos/verify_app.sh --hardened` is the check. It signs a copy of the app with the hardened runtime and without those keys, then runs Scan with every detector, Decode, Hunt, Case, and a folder Scan through it. Run it again when you change the bundled libraries.
 
 The local build has no developer team, and the hardened runtime only loads libraries signed by the app's own team. So the check adds `com.apple.security.cs.disable-library-validation` to its test copy. The App Store build is signed by one team and does not carry that key.
 

@@ -182,8 +182,9 @@ def resolve_device(requested: str) -> str:
     if requested and requested != "auto":
         return requested
     try:
-        import torch
+        from veilscan.torch_runtime import import_torch
 
+        torch = import_torch()
         if torch.cuda.is_available():
             return "cuda"
         if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():

@@ -60,7 +60,9 @@ def native_windows(image: np.ndarray, size: int = _SIZE) -> list[np.ndarray]:
 
 
 def _infer(model, image: np.ndarray, device: str) -> tuple[float, int]:
-    import torch
+    from veilscan.torch_runtime import import_torch
+
+    torch = import_torch()
 
     model.eval()
     windows = native_windows(image)
@@ -83,7 +85,9 @@ class ResidualCNNDetector(BaseDetector):
         if not ckpt.is_file():
             return self.skip("no checkpoints/residual_cnn.pt (train with scripts/train_lite.py)")
         try:
-            import torch
+            from veilscan.torch_runtime import import_torch
+
+            torch = import_torch()
             from veilscan.models.residual_cnn import ResidualCNN
         except Exception as e:
             return self.skip(f"torch unavailable: {e}")
@@ -114,7 +118,9 @@ class FSNetLiteDetector(BaseDetector):
         if not ckpt.is_file():
             return self.skip("no checkpoints/fsnet_lite.pt (train with scripts/train_lite.py)")
         try:
-            import torch
+            from veilscan.torch_runtime import import_torch
+
+            torch = import_torch()
             from veilscan.models.fsnet import FSNetLite
         except Exception as e:
             return self.skip(f"torch unavailable: {e}")

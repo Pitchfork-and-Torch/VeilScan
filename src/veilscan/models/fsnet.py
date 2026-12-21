@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import math
 
-import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+from veilscan.torch_runtime import import_torch
+
+torch = import_torch()
 
 
 def _dct_1d(x: torch.Tensor, dim: int) -> torch.Tensor:
