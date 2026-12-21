@@ -1,0 +1,118 @@
+name: ios
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "src/**"
+      - "configs/**"
+      - "checkpoints/**"
+      - "examples/**"
+      - "tests/vectors/**"
+      - "scripts/export_coreml.py"
+      - "pyproject.toml"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - "src/**"
+      - "configs/**"
+      - "checkpoints/**"
+      - "examples/**"
+      - "tests/vectors/**"
+      - "scripts/export_coreml.py"
+      - "pyproject.toml"
+      - ".github/workflows/ios.yml"
+jobs:
+  engine:
+    # The Swift engine has no Apple dependency, so its tests run on Linux, and the
+    # Python engine is right there to compare against.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      COLUMNS: "120"
+      NO_COLOR: "1"
+      TERM: dumb
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Swift version
+        run: swift --version
+      - name: Unit tests
+        working-directory: ios/VeilScanCore
+        run: swift test
+      - name: Release build of the comparison tool
+        working-directory: ios/VeilScanCore
+        run: swift build -c release --product veilscan-swift
+      - name: Install the Python engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y libjpeg-dev
+          pip install -e ".[dev,jpeg]"
+      - name: Swift engine against the Python engine
+        run: python ios/scripts/cross_check.py --swift ios/VeilScanCore/.build/release/veilscan-swift
+      - name: No networking API in the sources
+        run: ios/scripts/check_offline.sh
+
+  app:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Unit tests on macOS
+        working-directory: ios/VeilScanCore
+        run: swift test
+      - name: Project file matches project.yml
+        run: |
+          brew install xcodegen
+          cd ios
+          xcodegen generate
+          git diff --exit-code -- VeilScan.xcodeproj
+      - name: Check the property lists
+        run: plutil -lint ios/VeilScan/Info.plist ios/VeilScan/PrivacyInfo.xcprivacy
+      - name: Build for the simulator
+        run: |
+          xcodebuild build \
+            -project ios/VeilScan.xcodeproj -scheme VeilScan -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Archive for a device, unsigned
+        run: |
+          xcodebuild archive \
+            -project ios/VeilScan.xcodeproj -scheme VeilScan -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/VeilScan.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Inspect the archived app
+        run: |
+          app="$RUNNER_TEMP/VeilScan.xcarchive/Products/Applications/VeilScan.app"
+          ios/scripts/check_offline.sh "$app"
+          test -d "$app/ResidualCNN.mlmodelc"
+          test -d "$app/FSNetLite.mlmodelc"
+          test -f "$app/PrivacyInfo.xcprivacy"
+          plutil -p "$app/Info.plist" | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|ITSAppUsesNonExemptEncryption|MinimumOSVersion"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "xyz.jonbailey.veilscan"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")" = "3.0.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")" = "3.0.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$app/Info.plist")" = "false"
+          du -sh "$app"
+      - name: Core ML models against PyTorch
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+        run: |
+          brew install uv
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e . coremltools
+          .venv/bin/python scripts/export_coreml.py --check --report "$RUNNER_TEMP/coreml-parity.json"
+          cat "$RUNNER_TEMP/coreml-parity.json"
+      - name: Fresh export, both precisions
+        run: |
+          .venv/bin/python scripts/export_coreml.py --out "$RUNNER_TEMP/fp32" --verify
+          .venv/bin/python scripts/export_coreml.py --out "$RUNNER_TEMP/fp16" --precision float16 --verify --tolerance 1 \
+            --report "$RUNNER_TEMP/coreml-parity-fp16.json"
+          cat "$RUNNER_TEMP/coreml-parity-fp16.json"
