@@ -38,6 +38,8 @@ jobs:
           bash -n macos/build_app.sh macos/verify_app.sh macos/package_mas.sh
       - name: Build the app
         run: macos/build_app.sh
+      - name: Check App Store symbols
+        run: .venv/bin/python macos/scripts/scan_store_symbols.py macos/dist/VeilScan.app
       - name: Verify the sandboxed app
         timeout-minutes: 12
         run: macos/verify_app.sh

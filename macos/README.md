@@ -21,6 +21,8 @@ macos/build_app.sh
 
 The script compiles the Swift app, draws the icon, and copies a standalone Python into the bundle along with the libraries VeilScan needs. Configs and checkpoints are copied too, so the app still finds them after you move it.
 
+The copied runtime is then prepared for the Mac App Store. Tcl/Tk, tkinter, IDLE, and turtle are removed, because VeilScan does not use them and older Tk builds import the private AppKit notification `NSWindowDidOrderOnScreenNotification` ([CPython issue 129247](https://github.com/python/cpython/issues/129247)). On macOS 14 and later, pip installs a SciPy wheel linked to Accelerate's legacy BLAS symbols, which App Review rejects. The build replaces that copy with the same SciPy version's `macosx_12_0_arm64` wheel, which bundles OpenBLAS ([SciPy issue 20893](https://github.com/scipy/scipy/issues/20893)). The first build may download that wheel into `macos/.cache/wheels`. The build then scans every Mach-O file and stops if a rejected symbol is still present.
+
 The finished app is:
 
 ```text
@@ -122,7 +124,7 @@ A dry run prints every step and every command. It builds nothing, signs nothing,
 ### Build, sign, and package
 
 ```bash
-macos/package_mas.sh --build-number 1
+macos/package_mas.sh --build-number 3.0.1
 ```
 
 The three values can also be flags: `--app-identity`, `--installer-identity`, and `--profile`. If one is missing the script says which, and stops before it builds or signs anything. It also stops when the profile is not a Mac App Store profile for this app, and when an entitlements file would give the app network access.
@@ -132,7 +134,7 @@ What the script does, in order:
 1. Builds `macos/dist/VeilScan.app` with `macos/build_app.sh`. Pass `--skip-build` to reuse the one you have.
 2. Copies it to `macos/dist/mas/VeilScan.app`.
 3. Embeds the profile as `Contents/embedded.provisionprofile`.
-4. Sets the build number, when `--build-number` is given. App Store Connect wants a higher number for every upload of the same version.
+4. Sets the build number, when `--build-number` is given. App Store Connect wants a higher number for every upload of the same version. The app's `CFBundleVersion` is `3.0.1`.
 5. Removes one piece of text that the App Store upload check rejects. See "App Store text check" below.
 6. Signs inside out with the hardened runtime and a secure timestamp. Every library is signed first. Then every helper executable, with `macos/VeilScanHelper.entitlements`. Then the app, with `macos/VeilScan.entitlements` plus the team and app identifiers read from the profile.
 7. Builds `macos/dist/VeilScan-MAS.pkg` with `productbuild` and signs it with the installer identity.
@@ -154,6 +156,7 @@ This needs no identities. It checks that:
 - Every library and helper executable inside the app is signed by the same team as the app.
 - Every helper executable is sandboxed, inherits the app's sandbox, and has no network entitlement.
 - No file contains the text the App Store rejects.
+- No Mach-O file imports a symbol App Review lists as non-public or deprecated.
 - No link inside the app points outside it.
 - The installer package is signed.
 
