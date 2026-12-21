@@ -105,6 +105,7 @@ struct ResultsView: View {
                     "\(scan.active) detectors ran, \(scan.skipped) skipped",
                 ]
             )
+            locationSection(hotspots: [])
             Text(scan.explanation)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
@@ -122,6 +123,31 @@ struct ResultsView: View {
                     detectorRow(row)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func locationSection(hotspots: [HotspotRect]) -> some View {
+        if model.mapping {
+            HStack(spacing: 8) {
+                ProgressView()
+                    .controlSize(.small)
+                Text("Building location map")
+                    .foregroundStyle(.secondary)
+            }
+        } else if let note = model.locationNote, model.location == nil {
+            Text(note)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let map = model.location, let image = model.locationImage {
+            LocationMapView(
+                image: image,
+                map: map,
+                hotspots: hotspots,
+                enabled: $model.showLocationMap,
+                layer: $model.mapLayer
+            )
         }
     }
 
@@ -222,6 +248,7 @@ struct ResultsView: View {
                     decode.kind.isEmpty ? "" : "Kind \(decode.kind)",
                 ].filter { !$0.isEmpty }
             )
+            locationSection(hotspots: decode.hotspots)
             if let text = decode.text, !text.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -275,8 +302,8 @@ struct ResultsView: View {
             if !decode.hotspots.isEmpty {
                 Text("Hotspots")
                     .font(.headline)
-                ForEach(decode.hotspots, id: \.self) { spot in
-                    Text(spot)
+                ForEach(decode.hotspots) { spot in
+                    Text(spot.label)
                         .font(.system(.caption, design: .monospaced))
                         .foregroundStyle(.secondary)
                 }

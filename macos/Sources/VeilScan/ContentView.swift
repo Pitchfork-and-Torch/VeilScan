@@ -2,17 +2,38 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum Workspace: String, CaseIterable, Identifiable {
+    case inspect
+    case hide
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .inspect: return "Inspect"
+        case .hide: return "Hide"
+        }
+    }
+}
+
 struct ContentView: View {
     @StateObject private var model = SessionModel()
+    @StateObject private var hide = HideModel()
+    @State private var workspace: Workspace = .inspect
     @State private var dropTargeted = false
 
     var body: some View {
         VStack(spacing: 0) {
-            HSplitView {
-                controls
-                    .frame(minWidth: 340, idealWidth: 400, maxWidth: 480)
-                ResultsView(model: model)
-                    .frame(minWidth: 460)
+            workspaceBar
+            if workspace == .inspect {
+                HSplitView {
+                    controls
+                        .frame(minWidth: 340, idealWidth: 400, maxWidth: 480)
+                    ResultsView(model: model)
+                        .frame(minWidth: 460)
+                }
+            } else {
+                HideView(model: hide, dropTargeted: dropTargeted)
             }
             privacyBar
         }
@@ -21,12 +42,38 @@ struct ContentView: View {
         .onAppear(perform: adoptPending)
         .onReceive(NotificationCenter.default.publisher(for: .veilscanOpenFile)) { note in
             if let url = note.object as? URL {
-                model.adopt(url: url)
+                adopt(url)
             }
         }
         .onDrop(of: [UTType.fileURL], isTargeted: $dropTargeted) { providers in
-            acceptDrop(providers)
+            if workspace == .hide {
+                return hide.acceptDrop(providers)
+            }
+            return acceptDrop(providers)
         }
+    }
+
+    private var workspaceBar: some View {
+        HStack(spacing: 16) {
+            Picker("Section", selection: $workspace) {
+                ForEach(Workspace.allCases) { item in
+                    Text(item.title).tag(item)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(width: 240)
+            Text(workspace == .inspect
+                ? "Watermark check, keyless decode, and forensic hunt."
+                : "Hide a message in an image or any file, then read it back.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
     }
 
     private var controls: some View {
@@ -253,9 +300,17 @@ struct ContentView: View {
         .background(.bar)
     }
 
+    private func adopt(_ url: URL) {
+        if workspace == .hide {
+            hide.adopt(url: url)
+        } else {
+            model.adopt(url: url)
+        }
+    }
+
     private func adoptPending() {
         if let url = AppDelegate.pending {
-            model.adopt(url: url)
+            adopt(url)
             AppDelegate.pending = nil
         }
     }

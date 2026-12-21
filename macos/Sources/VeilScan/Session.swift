@@ -8,6 +8,7 @@ struct InputItem: Equatable {
     var typeDescription: String
     var sizeDescription: String
     var isDirectory: Bool
+    var isImage: Bool
     var preview: NSImage
 
     static func == (lhs: InputItem, rhs: InputItem) -> Bool {
@@ -58,6 +59,12 @@ final class SessionModel: ObservableObject {
     @Published var selectedCaseID: String?
     @Published var copiedJSON = false
     @Published var copiedText = false
+    @Published var showLocationMap = true
+    @Published var mapLayer: MapLayer = .combined
+    @Published var location: LocationMap?
+    @Published var locationImage: NSImage?
+    @Published var mapping = false
+    @Published var locationNote: String?
 
     private var control: RunControl?
     private var logLines: [String] = []
@@ -83,6 +90,7 @@ final class SessionModel: ObservableObject {
         scopeURL = url
         input = InputItem.load(url)
         errorText = nil
+        clearLocation()
     }
 
     func chooseFile() {
@@ -168,6 +176,7 @@ final class SessionModel: ObservableObject {
         selectedCaseID = nil
         logLines = []
         logText = ""
+        clearLocation()
         let control = RunControl()
         self.control = control
         let arguments = command.arguments
@@ -249,8 +258,63 @@ final class SessionModel: ObservableObject {
             if let first = report?.batch.first?.id {
                 selectedBatchID = first
             }
+            if (kind == .scan || kind == .decode), let input, input.isImage, !input.isDirectory {
+                scheduleLocation()
+            } else {
+                clearLocation()
+            }
         } catch {
             errorText = error.localizedDescription
+        }
+    }
+
+    private var mapToken = UUID()
+
+    private func clearLocation() {
+        mapToken = UUID()
+        location = nil
+        locationImage = nil
+        mapping = false
+        locationNote = nil
+    }
+
+    private func scheduleLocation() {
+        guard let input, input.isImage, !input.isDirectory else {
+            clearLocation()
+            return
+        }
+        let token = UUID()
+        mapToken = token
+        mapping = true
+        location = nil
+        locationImage = nil
+        locationNote = nil
+        let url = input.url
+        Task { @MainActor in
+            do {
+                let loaded = try ImageBytes.load(url: url, readPixels: true)
+                guard self.mapToken == token else { return }
+                guard let raster = loaded.raster else {
+                    self.mapping = false
+                    self.locationNote = "This image did not yield a pixel map."
+                    return
+                }
+                let file = loaded.data
+                let image = ImageBytes.preview(raster)
+                let built = await Task.detached(priority: .userInitiated) {
+                    LocationGrid.analyze(raster: raster, file: file)
+                }.value
+                guard self.mapToken == token else { return }
+                self.location = built
+                self.locationImage = image
+                self.mapping = false
+            } catch {
+                guard self.mapToken == token else { return }
+                self.mapping = false
+                self.location = nil
+                self.locationImage = nil
+                self.locationNote = error.localizedDescription
+            }
         }
     }
 
@@ -304,6 +368,15 @@ extension InputItem {
         let isDirectory = values?.isDirectory ?? url.hasDirectoryPath
         let type: String
         let size: String
+        let isImage: Bool
+        if isDirectory {
+            isImage = false
+        } else if values?.contentType?.conforms(to: .image) == true {
+            isImage = true
+        } else {
+            let ext = url.pathExtension.lowercased()
+            isImage = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff", "heic", "heif"].contains(ext)
+        }
         if isDirectory {
             type = "Folder"
             let children = try? FileManager.default.contentsOfDirectory(
@@ -328,6 +401,7 @@ extension InputItem {
             typeDescription: type,
             sizeDescription: size,
             isDirectory: isDirectory,
+            isImage: isImage,
             preview: preview(for: url, isDirectory: isDirectory)
         )
     }
