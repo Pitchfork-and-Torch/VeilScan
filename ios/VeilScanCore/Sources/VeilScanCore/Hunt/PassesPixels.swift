@@ -28,6 +28,22 @@ public enum PixelPasses {
             ctx.emit(finding)
             return !ctx.done()
         }
+        guard !ctx.done(), let hit = HideMessage.read(raster: rgba, passphrase: ctx.shared.passphrase) else { return }
+        if let text = hit.text, !text.isEmpty {
+            if ctx.result.findings.contains(where: { $0.text == text }) { return }
+            ctx.emit(
+                HuntFinding(
+                    family: "lsb",
+                    method: hit.layout,
+                    confidence: 0.99,
+                    evidence: hit.sealed ? "sealed LSB message opened with the passphrase" : "LSB message hidden in the pixels",
+                    text: text,
+                    offset: 0,
+                    length: hit.covered
+                ))
+        } else if hit.sealed {
+            ctx.note(hit.rejected ? HideMessage.rejectedNote : HideMessage.sealedNote)
+        }
     }
 
     static func qr(_ ctx: HuntContext) {

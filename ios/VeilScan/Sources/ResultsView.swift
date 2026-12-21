@@ -1,10 +1,13 @@
+import Charts
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 import VeilScanCore
 
 struct ResultsView: View {
     @ObservedObject var model: SessionModel
     @State private var exporting = false
+    @State private var exportingHidden = false
     @State private var showJSON = false
     @State private var expandedRow: String?
 
@@ -20,10 +23,13 @@ struct ResultsView: View {
             if let notice = model.notice, model.errorText == nil {
                 noticeBanner(notice)
             }
+            if let hidden = model.hidden {
+                hiddenCard(hidden)
+            }
             if let report = model.report {
                 reportBody(report)
                 rawJSON(report)
-            } else if model.errorText == nil && !model.running {
+            } else if model.hidden == nil && model.errorText == nil && !model.running {
                 emptyPrompt
             }
         }
@@ -38,6 +44,65 @@ struct ResultsView: View {
                 model.errorText = "Could not save the report. \(error.localizedDescription)"
             }
         }
+        .fileExporter(
+            isPresented: $exportingHidden,
+            document: ByteFile(data: model.hidden?.data ?? Data()),
+            contentType: hiddenContentType,
+            defaultFilename: hiddenExportName
+        ) { result in
+            if case .failure(let error) = result {
+                model.errorText = "Could not save the file. \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private var hiddenContentType: UTType {
+        guard let name = model.hidden?.name else { return .data }
+        let ext = (name as NSString).pathExtension
+        if ext.isEmpty { return .data }
+        return UTType(filenameExtension: ext) ?? .data
+    }
+
+    private var hiddenExportName: String {
+        guard let name = model.hidden?.name else { return "hidden" }
+        let file = name as NSString
+        if file.pathExtension.isEmpty { return name }
+        return file.deletingPathExtension
+    }
+
+    private func hiddenCard(_ hidden: HiddenFile) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(hidden.verified ? "Hidden" : "Written")
+                    .font(.system(size: 34, weight: .semibold, design: .rounded))
+                    .foregroundStyle(hidden.verified ? Theme.calm : Theme.attention)
+                Spacer()
+                Text(hidden.name)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            Text(hidden.note)
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            if let recovered = hidden.recovered, hidden.verified {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Read back")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                    Text(recovered)
+                        .font(.body.monospaced())
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Text("Share or export saves the new file. The original was not changed, and no watermark was removed.")
+                .font(.caption)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .card(tint: hidden.verified ? Theme.calm : Theme.attention, padding: 16)
     }
 
     // MARK: - Header and banners
@@ -45,20 +110,26 @@ struct ResultsView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("Results")
-            if model.report != nil {
+            if model.report != nil || model.hidden != nil {
                 HStack(spacing: 8) {
-                    Button {
-                        model.copyJSON()
-                    } label: {
-                        Label(model.copiedJSON ? "Copied" : "Copy JSON", systemImage: "doc.on.doc")
+                    if model.report != nil {
+                        Button {
+                            model.copyJSON()
+                        } label: {
+                            Label(model.copiedJSON ? "Copied" : "Copy JSON", systemImage: "doc.on.doc")
+                        }
                     }
-                    if let url = model.shareURL {
+                    if let url = model.hidden?.shareURL ?? model.shareURL {
                         ShareLink(item: url) {
                             Label("Share", systemImage: "square.and.arrow.up")
                         }
                     }
                     Button {
-                        exporting = true
+                        if model.hidden != nil {
+                            exportingHidden = true
+                        } else {
+                            exporting = true
+                        }
                     } label: {
                         Label("Export", systemImage: "square.and.arrow.down")
                     }
@@ -154,6 +225,10 @@ struct ResultsView: View {
                 wallLine
             }
             .card(tint: tone.color, padding: 16)
+
+            if let map = model.signalMap {
+                SignalMapCard(image: model.mapImage, map: map)
+            }
 
             if !scan.explanation.isEmpty {
                 Text(scan.explanation)
@@ -720,5 +795,205 @@ struct ResultsView: View {
         }
         .font(.subheadline)
         .card()
+    }
+}
+
+struct SignalMapCard: View {
+    var image: UIImage?
+    var map: SignalMap
+
+    @State private var showText = true
+    @State private var showLSB = true
+    @State private var showMark = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel("Where the signal sits")
+            Text("Hidden text, low-bit anomalies, and watermark energy. This map does not change the image.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                overlayToggle("Text", isOn: $showText, color: Theme.teal)
+                overlayToggle("LSB", isOn: $showLSB, color: Theme.attention)
+                overlayToggle("Mark", isOn: $showMark, color: Theme.calm)
+            }
+            Color.clear
+                .aspectRatio(aspect, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .background {
+                    if let image {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        Theme.ink
+                    }
+                }
+                .overlay {
+                    Canvas { context, size in
+                        drawHeat(context, size)
+                        drawRegions(context, size)
+                    }
+                    .allowsHitTesting(false)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(Theme.cardStroke, lineWidth: 1)
+                )
+            Chart(plotPoints) { point in
+                LineMark(
+                    x: .value("Column", point.column),
+                    y: .value("Intensity", point.value),
+                    series: .value("Signal", point.name)
+                )
+                .foregroundStyle(by: .value("Signal", point.name))
+                .interpolationMethod(.linear)
+            }
+            .chartForegroundStyleScale([
+                "Hidden text": Theme.teal,
+                "LSB anomaly": Theme.attention,
+                "Watermark": Theme.calm,
+            ])
+            .chartYScale(domain: 0...1)
+            .chartXAxis {
+                AxisMarks(values: .automatic(desiredCount: min(6, max(map.columns, 1))))
+            }
+            .frame(height: 150)
+            if !visibleRegions.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(visibleRegions) { region in
+                        Text(
+                            "\(region.label)  \(region.width) x \(region.height) at \(region.x), \(region.y)  \(ReportFormat.number(region.intensity))"
+                        )
+                        .font(.caption.monospaced())
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    }
+                }
+            }
+        }
+        .card()
+    }
+
+    private var aspect: CGFloat {
+        let width = CGFloat(max(map.imageWidth, 1))
+        let height = CGFloat(max(map.imageHeight, 1))
+        return width / height
+    }
+
+    private struct PlotPoint: Identifiable {
+        var id: String
+        var column: Int
+        var value: Double
+        var name: String
+    }
+
+    private var plotPoints: [PlotPoint] {
+        visibleBands.flatMap { band in
+            band.values.enumerated().map { index, value in
+                PlotPoint(id: "\(band.id)-\(index)", column: index, value: value, name: band.name)
+            }
+        }
+    }
+
+    private var visibleBands: [SignalBand] {
+        map.bands.filter { band in
+            switch band.id {
+            case "payload": return showText
+            case "lsb": return showLSB
+            case "watermark": return showMark
+            default: return true
+            }
+        }
+    }
+
+    private var visibleRegions: [SignalRegion] {
+        map.regions.filter { region in
+            switch region.kind {
+            case "payload": return showText
+            case "lsb": return showLSB
+            case "watermark": return showMark
+            default: return true
+            }
+        }
+    }
+
+    private func overlayToggle(_ title: String, isOn: Binding<Bool>, color: Color) -> some View {
+        Button {
+            isOn.wrappedValue.toggle()
+        } label: {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(isOn.wrappedValue ? color : Theme.faint)
+                    .frame(width: 8, height: 8)
+                Text(title)
+                    .font(.caption.weight(.semibold))
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(isOn.wrappedValue ? color.opacity(0.16) : Color.white.opacity(0.05))
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
+    }
+
+    private func drawHeat(_ context: GraphicsContext, _ size: CGSize) {
+        let cols = map.columns
+        let rows = map.rows
+        if cols <= 0 || rows <= 0 { return }
+        let cellW = size.width / CGFloat(cols)
+        let cellH = size.height / CGFloat(rows)
+        for cell in map.cells {
+            var amount = 0.0
+            var color = Theme.teal
+            if showText && cell.payload > amount {
+                amount = cell.payload
+                color = Theme.teal
+            }
+            if showLSB && cell.lsb > amount {
+                amount = cell.lsb
+                color = Theme.attention
+            }
+            if showMark && cell.watermark > amount {
+                amount = cell.watermark
+                color = Theme.calm
+            }
+            if amount < 0.12 { continue }
+            let rect = CGRect(
+                x: CGFloat(cell.column) * cellW,
+                y: CGFloat(cell.row) * cellH,
+                width: cellW + 0.6,
+                height: cellH + 0.6
+            )
+            context.fill(Path(rect), with: .color(color.opacity(0.18 + 0.5 * amount)))
+        }
+    }
+
+    private func drawRegions(_ context: GraphicsContext, _ size: CGSize) {
+        let width = CGFloat(max(map.imageWidth, 1))
+        let height = CGFloat(max(map.imageHeight, 1))
+        let sx = size.width / width
+        let sy = size.height / height
+        for region in visibleRegions {
+            let color: Color
+            switch region.kind {
+            case "payload": color = Theme.teal
+            case "lsb": color = Theme.attention
+            default: color = Theme.calm
+            }
+            let rect = CGRect(
+                x: CGFloat(region.x) * sx,
+                y: CGFloat(region.y) * sy,
+                width: max(2, CGFloat(region.width) * sx),
+                height: max(2, CGFloat(region.height) * sy)
+            )
+            context.stroke(Path(roundedRect: rect, cornerRadius: 3), with: .color(color), lineWidth: 1.5)
+        }
     }
 }

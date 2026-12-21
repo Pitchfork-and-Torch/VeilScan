@@ -22,11 +22,12 @@ public struct CaseOptions: Sendable {
     public var wordlist: [[UInt8]]?
     /// Cancellation and progress. Progress is reported once per hunted file, with its relative path.
     public var control: RunControl
+    public var passphrase: String?
 
     public init(
         flagPattern: String? = nil, deep: Bool = false, includeText: Bool = false, maxFiles: Int? = nil,
         wallMs: Int? = nil, maxPixels: Int? = nil, noBudget: Bool = false, wordlist: [[UInt8]]? = nil,
-        control: RunControl = .none
+        control: RunControl = .none, passphrase: String? = nil
     ) {
         self.flagPattern = flagPattern
         self.deep = deep
@@ -37,6 +38,7 @@ public struct CaseOptions: Sendable {
         self.noBudget = noBudget
         self.wordlist = wordlist
         self.control = control
+        self.passphrase = passphrase
     }
 }
 
@@ -185,7 +187,7 @@ public enum CaseHunt {
                     data: data, path: rows[job.row].path, budget: budget, cre: cre, flagPattern: options.flagPattern,
                     stopOnFlag: false, deep: options.deep, wordlist: options.wordlist, control: inner, fullSize: size,
                     // The case run of the reference has two frames above each hunt.
-                    referenceDepth: HuntContext.topReferenceDepth + 2)
+                    referenceDepth: HuntContext.topReferenceDepth + 2, passphrase: options.passphrase)
             } catch {
                 rows[job.row].fail(osError(error, path: rows[job.row].path))
                 rows[job.row].elapsedMs = elapsed()

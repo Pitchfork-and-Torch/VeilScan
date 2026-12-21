@@ -104,10 +104,11 @@ public struct WorkRequest: Sendable {
     public var budgetMs: Int?
     public var includeText: Bool
     public var models: DeepModels
+    public var passphrase: String
 
     public init(
         mode: WorkMode, items: [WorkItem], tier: ScanTier = .all, deep: Bool = false, budgetMs: Int? = nil,
-        includeText: Bool = false, models: DeepModels = .none
+        includeText: Bool = false, models: DeepModels = .none, passphrase: String = ""
     ) {
         self.mode = mode
         self.items = items
@@ -116,6 +117,7 @@ public struct WorkRequest: Sendable {
         self.budgetMs = budgetMs
         self.includeText = includeText
         self.models = models
+        self.passphrase = passphrase
     }
 }
 

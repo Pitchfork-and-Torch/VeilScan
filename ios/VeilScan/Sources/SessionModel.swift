@@ -5,6 +5,60 @@ import UIKit
 import UniformTypeIdentifiers
 import VeilScanCore
 
+enum StudioMode: String, CaseIterable, Identifiable {
+    case scan
+    case decode
+    case hunt
+    case casework
+    case hide
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .scan: return "Scan"
+        case .decode: return "Decode"
+        case .hunt: return "Hunt"
+        case .casework: return "Case"
+        case .hide: return "Hide"
+        }
+    }
+
+    var blurb: String {
+        switch self {
+        case .scan:
+            return "Does this image contain an invisible watermark? Several images are scanned as a batch."
+        case .decode:
+            return "Recover keyless plaintext from LSB, bit-plane QR, JSteg, PNG text, a JPEG comment, or a message hidden here."
+        case .hunt:
+            return "Extract hidden text, files, and metadata. A cap stops the work and is named."
+        case .casework:
+            return "Hunt every file in a folder. A single file is hunted, and the report says so."
+        case .hide:
+            return "Hide your own message in an image or a file. The new file stays on this device. Nothing is removed."
+        }
+    }
+
+    var work: WorkMode? {
+        switch self {
+        case .scan: return .scan
+        case .decode: return .decode
+        case .hunt: return .hunt
+        case .casework: return .casework
+        case .hide: return nil
+        }
+    }
+}
+
+struct HiddenFile {
+    var name: String
+    var data: Data
+    var note: String
+    var verified: Bool
+    var recovered: String?
+    var shareURL: URL?
+}
+
 /// One thing the user picked, as the input card shows it.
 struct PickedInput: Identifiable {
     let id = UUID()
@@ -43,11 +97,15 @@ enum BundledModels {
 @MainActor
 final class SessionModel: ObservableObject {
     @Published var inputs: [PickedInput] = []
-    @Published var mode: WorkMode = .scan
+    @Published var mode: StudioMode = .scan
     @Published var tier: ScanTier = .all
     @Published var deep = false
     @Published var includeText = false
     @Published var budgetText = ""
+    @Published var message = ""
+    @Published var usePassphrase = false
+    @Published var passphrase = ""
+    @Published var hideMethod: HideMethod = .lsb
 
     @Published var running = false
     @Published var started: Date?
@@ -63,11 +121,25 @@ final class SessionModel: ObservableObject {
     @Published var lastWall: TimeInterval?
     @Published var copiedJSON = false
     @Published var copiedText = false
+    @Published var hidden: HiddenFile?
+    @Published var signalMap: SignalMap?
+    @Published var mapImage: UIImage?
 
     private var cancelFlag: CancelFlag?
     private var runToken = UUID()
 
-    var canRun: Bool { !running && !loadingPicks && !inputs.isEmpty }
+    var canRun: Bool {
+        if running || loadingPicks || inputs.isEmpty { return false }
+        if mode == .hide {
+            let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+            return inputs.count == 1 && inputs[0].item.isFolder == false && !text.isEmpty
+        }
+        return true
+    }
+
+    var openPassphrase: String {
+        passphrase.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var jsonText: String { report?.jsonText ?? "" }
 
@@ -158,7 +230,7 @@ final class SessionModel: ObservableObject {
         }
         inputs = picked
         if picked.count > 1 || picked.first?.item.isFolder == true {
-            if mode == .decode || mode == .hunt { mode = .casework }
+            if mode == .decode || mode == .hunt || mode == .hide { mode = .casework }
         }
     }
 
@@ -174,7 +246,11 @@ final class SessionModel: ObservableObject {
     // MARK: - Running
 
     func run() {
-        guard canRun else { return }
+        if mode == .hide {
+            embed()
+            return
+        }
+        guard canRun, let workMode = mode.work else { return }
         let budget: Int?
         do {
             budget = try WorkRequest.parseBudget(budgetText)
@@ -183,15 +259,17 @@ final class SessionModel: ObservableObject {
             return
         }
         let request = WorkRequest(
-            mode: mode,
+            mode: workMode,
             items: inputs.map(\.item),
             tier: tier,
             deep: deep,
             budgetMs: budget,
-            includeText: includeText
+            includeText: includeText,
+            passphrase: usePassphrase ? openPassphrase : ""
         )
         let name = request.exportName()
-        let wantsModels = mode == .scan && tier == .all
+        let wantsModels = workMode == .scan && tier == .all
+        let singleImage = workMode == .scan && request.items.count == 1 && request.items[0].isFolder == false
 
         running = true
         started = Date()
@@ -202,6 +280,9 @@ final class SessionModel: ObservableObject {
         report = nil
         shareURL = nil
         lastWall = nil
+        hidden = nil
+        signalMap = nil
+        mapImage = nil
 
         let flag = CancelFlag()
         cancelFlag = flag
@@ -224,9 +305,62 @@ final class SessionModel: ObservableObject {
                 work.models = BundledModels.shared
             }
             let ready = work
-            let outcome = Result { try VeilRunner.run(ready, control: control) }
+            let outcome = Result { () -> (ReportDocument, SignalMap?, Data?) in
+                let document = try VeilRunner.run(ready, control: control)
+                var map: SignalMap?
+                var preview: Data?
+                if singleImage {
+                    let bytes = try ready.items[0].load()
+                    preview = Data(bytes)
+                    map = SignalMapBuilder.build(data: bytes)
+                }
+                return (document, map, preview)
+            }
             let wall = Date().timeIntervalSince(begun)
             await self?.finish(outcome, name: name, wall: wall, token: token)
+        }
+    }
+
+    func embed() {
+        guard canRun, let input = inputs.first else { return }
+        let phrase = usePassphrase ? openPassphrase : ""
+        if usePassphrase && phrase.isEmpty {
+            errorText = "Enter a passphrase, or turn protection off."
+            return
+        }
+        let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        let method = hideMethod
+        let item = input.item
+        let sourceName = input.name
+
+        running = true
+        started = Date()
+        stage = "Hiding the message"
+        fraction = nil
+        errorText = nil
+        notice = nil
+        report = nil
+        shareURL = nil
+        lastWall = nil
+        hidden = nil
+        signalMap = nil
+        mapImage = nil
+
+        let flag = CancelFlag()
+        cancelFlag = flag
+        let token = UUID()
+        runToken = token
+        let begun = Date()
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let outcome = Result { () -> (HideOutput, Bool, String?) in
+                let bytes = try item.load()
+                let output = try HideMessage.embed(
+                    data: bytes, name: sourceName, message: text, method: method, passphrase: phrase)
+                let decoded = KeylessDecoder.decode(output.bytes, passphrase: phrase.isEmpty ? nil : phrase)
+                return (output, decoded.text == text, decoded.text)
+            }
+            let wall = Date().timeIntervalSince(begun)
+            await self?.finishEmbed(outcome, wall: wall, token: token)
         }
     }
 
@@ -235,18 +369,53 @@ final class SessionModel: ObservableObject {
         if running { stage = "Cancelling" }
     }
 
-    private func finish(_ outcome: Result<ReportDocument, Error>, name: String, wall: TimeInterval, token: UUID) {
+    private func finish(
+        _ outcome: Result<(ReportDocument, SignalMap?, Data?), Error>, name: String, wall: TimeInterval, token: UUID
+    ) {
         guard token == runToken else { return }
         running = false
         started = nil
         cancelFlag = nil
         lastWall = wall
         switch outcome {
-        case .success(let document):
-            report = document
-            notice = document.notice
+        case .success(let payload):
+            report = payload.0
+            notice = payload.0.notice
             reportName = name
-            shareURL = Self.writeShareFile(document.jsonText, name: name)
+            shareURL = Self.writeShareFile(payload.0.jsonText, name: name)
+            signalMap = payload.1
+            if let data = payload.2 {
+                mapImage = UIImage(data: data) ?? inputs.first?.thumbnail
+            }
+        case .failure(let error):
+            if let work = error as? WorkError, work.cancelled {
+                notice = "Cancelled."
+            } else {
+                errorText = error.localizedDescription
+            }
+        }
+    }
+
+    private func finishEmbed(_ outcome: Result<(HideOutput, Bool, String?), Error>, wall: TimeInterval, token: UUID) {
+        guard token == runToken else { return }
+        let cancelled = cancelFlag?.isSet == true
+        running = false
+        started = nil
+        cancelFlag = nil
+        lastWall = wall
+        if cancelled {
+            notice = "Cancelled."
+            return
+        }
+        switch outcome {
+        case .success(let payload):
+            let output = payload.0
+            let data = Data(output.bytes)
+            let url = Self.writeDataFile(data, name: output.filename)
+            hidden = HiddenFile(
+                name: output.filename, data: data, note: output.note, verified: payload.1, recovered: payload.2,
+                shareURL: url)
+            notice = payload.1 ? "Decode read the message back from the new file." : "The new file was written, but decode did not read the message back."
         case .failure(let error):
             if let work = error as? WorkError, work.cancelled {
                 notice = "Cancelled."
@@ -264,6 +433,19 @@ final class SessionModel: ObservableObject {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let url = folder.appendingPathComponent(name)
             try Data(text.utf8).write(to: url, options: .atomic)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    private static func writeDataFile(_ data: Data, name: String) -> URL? {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("hidden", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let url = folder.appendingPathComponent(name)
+            try data.write(to: url, options: .atomic)
             return url
         } catch {
             return nil
@@ -333,5 +515,23 @@ struct JSONReportFile: FileDocument {
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: Data(text.utf8))
+    }
+}
+
+struct ByteFile: FileDocument {
+    static var readableContentTypes: [UTType] { [.data] }
+
+    var data: Data
+
+    init(data: Data) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        data = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
     }
 }
