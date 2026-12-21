@@ -14,7 +14,7 @@ from veilscan import __version__
 from veilscan.api import analyze_path, list_detectors
 from veilscan.config import VeilConfig
 from veilscan.image_io import load_rgb, save_rgb
-from veilscan.viz import save_overlay
+from veilscan.viz import save_location_chart, save_location_overlay, save_overlay
 
 app = typer.Typer(
     no_args_is_help=True,
@@ -123,6 +123,8 @@ def scan(
     detectors: Optional[str] = typer.Option(None, help="Comma-separated detector names"),
     reference_dir: Optional[Path] = typer.Option(None, help="Clean reference images for WMD"),
     policy: str = typer.Option("generator", help="generator|camera|both"),
+    loc_map: Optional[Path] = typer.Option(None, "--map", help="Write location-map overlay PNG"),
+    loc_chart: Optional[Path] = typer.Option(None, "--map-chart", help="Write location-map chart PNG"),
 ) -> None:
     """Analyze one image (or refuse directories; use batch)."""
     if path.is_dir():
@@ -135,9 +137,14 @@ def scan(
         if "hunt target" in str(exc):
             raise typer.BadParameter(str(exc)) from None
         raise
-    if heatmap:
+    if heatmap or loc_map or loc_chart:
         rgb = load_rgb(path)
-        save_overlay(heatmap, rgb, result.heatmap)
+        if heatmap:
+            save_overlay(heatmap, rgb, result.heatmap)
+        if loc_map and result.location_map is not None:
+            save_location_overlay(loc_map, rgb, result.location_map)
+        if loc_chart and result.location_map is not None:
+            save_location_chart(loc_chart, result.location_map)
     if json_out:
         _print_json(result.to_json())
         return
@@ -174,6 +181,9 @@ def decode(
     json_out: bool = typer.Option(False, "--json", help="Machine-readable report"),
     out: Optional[Path] = typer.Option(None, "--out", help="HUD + dossier PNG path"),
     no_report: bool = typer.Option(False, "--no-report", help="Skip the PNG artifact"),
+    passphrase: Optional[str] = typer.Option(None, "--passphrase", help="Open a VeilScan hide envelope"),
+    loc_map: Optional[Path] = typer.Option(None, "--map", help="Write location-map overlay PNG"),
+    loc_chart: Optional[Path] = typer.Option(None, "--map-chart", help="Write location-map chart PNG"),
 ) -> None:
     """Recover keyless plaintext and write a HUD + dossier PNG by default."""
     from veilscan.decode import decode_path as do_decode
@@ -185,7 +195,7 @@ def decode(
     # scan/hunt path checks and from prior CLI family/n/size validators.
     if path.is_dir():
         raise typer.BadParameter("path is a directory; pass a single image file")
-    result = do_decode(path)
+    result = do_decode(path, passphrase=passphrase)
     if json_out:
         _print_json(result.to_json())
     elif result.found:
@@ -203,6 +213,13 @@ def decode(
             console.print(f"  hotspot x={hs.x} y={hs.y} {hs.w}x{hs.h} corr={hs.corr:.3f}")
         for note in result.notes:
             console.print(f"  note: {note}")
+    if loc_map or loc_chart:
+        rgb_map, _, _ = load_raw_rgb(path.read_bytes())
+        if rgb_map is not None and result.location_map is not None:
+            if loc_map:
+                save_location_overlay(loc_map, rgb_map, result.location_map)
+            if loc_chart:
+                save_location_chart(loc_chart, result.location_map)
     if not no_report:
         rgb, _, _ = load_raw_rgb(path.read_bytes())
         if rgb is not None:
@@ -220,12 +237,16 @@ def inspect(
     config: Optional[Path] = typer.Option(None, "--config", "-c"),
     threshold: Optional[float] = typer.Option(None),
     policy: str = typer.Option("generator", help="generator|camera|both"),
+    passphrase: Optional[str] = typer.Option(None, "--passphrase", help="Open a VeilScan hide envelope"),
+    loc_map: Optional[Path] = typer.Option(None, "--map", help="Write location-map overlay PNG"),
+    loc_chart: Optional[Path] = typer.Option(None, "--map-chart", help="Write location-map chart PNG"),
 ) -> None:
     """Scan presence then decode keyless text. One JSON, one HUD stamp."""
     from veilscan.decode import decode_path as do_decode
     from veilscan.decode.container import load_raw_rgb
     from veilscan.decode.report import default_report_path, render_decode_report
     from veilscan.jpeg_meta import core_head_scores, inspect_jpeg_panel
+    from veilscan.locate import merge_location_maps
     from veilscan.types import SCHEMA_VERSION
 
     # Same directory refuse as decode (inspect also read_bytes / analyze on path).
@@ -233,18 +254,21 @@ def inspect(
         raise typer.BadParameter("path is a directory; pass a single image file")
     cfg = _cfg(config, None, threshold)
     scan_res = analyze_path(path, config=cfg, policy=policy)
-    dec = do_decode(path)
+    dec = do_decode(path, passphrase=passphrase)
+    merged_map = merge_location_maps(scan_res.location_map, dec.location_map)
+    merged_json = merged_map.to_json() if merged_map is not None else None
     if json_out:
-        _print_json(
-            {
-                "schema_version": SCHEMA_VERSION,
-                "path": str(path),
-                "scan": scan_res.to_json(),
-                "decode": dec.to_json(),
-                "jpeg": inspect_jpeg_panel(scan_res),
-                "heads": core_head_scores(scan_res),
-            }
-        )
+        payload = {
+            "schema_version": SCHEMA_VERSION,
+            "path": str(path),
+            "scan": scan_res.to_json(),
+            "decode": dec.to_json(),
+            "jpeg": inspect_jpeg_panel(scan_res),
+            "heads": core_head_scores(scan_res),
+        }
+        if merged_json is not None:
+            payload["location_map"] = merged_json
+        _print_json(payload)
     else:
         _print_result(path, scan_res, peak_ok=set(cfg.peak_ok))
         if dec.found:
@@ -254,6 +278,14 @@ def inspect(
             console.print("  DECODE NO KEYLESS PLAINTEXT")
         for hs in dec.hotspots[:8]:
             console.print(f"  hotspot x={hs.x} y={hs.y} {hs.w}x{hs.h} corr={hs.corr:.3f}")
+    if loc_map or loc_chart:
+        rgb_map, _, _ = load_raw_rgb(path.read_bytes())
+        loc = merged_json if merged_json is not None else dec.location_map
+        if rgb_map is not None and loc is not None:
+            if loc_map:
+                save_location_overlay(loc_map, rgb_map, loc)
+            if loc_chart:
+                save_location_chart(loc_chart, loc)
     if not no_report:
         rgb, _, _ = load_raw_rgb(path.read_bytes())
         if rgb is not None:
@@ -459,6 +491,38 @@ def embed_text_cmd(
 
     path = embed_text_path(inp, out, message, layout_id=layout, family=family)
     console.print(f"wrote {path} family={family} layout={layout}")
+
+
+@app.command()
+def hide(
+    inp: Path = typer.Argument(..., exists=True, readable=True),
+    out: Path = typer.Argument(...),
+    message: Optional[str] = typer.Option(None, "--message", "-m", help="UTF-8 plaintext to embed"),
+    message_file: Optional[Path] = typer.Option(None, "--message-file", help="Read the message from a file"),
+    method: str = typer.Option("auto", "--method", help="auto | lsb | png-chunk | trailer"),
+    passphrase: Optional[str] = typer.Option(None, "--passphrase", help="Optional PBKDF2 authenticated encryption"),
+    layout: str = typer.Option("r-bit0-msb", "--layout"),
+) -> None:
+    """Embed a UTF-8 message in a lossless image or as a file trailer. Not a watermark stripper."""
+    from veilscan.hide import HideError, hide_path
+
+    if message is not None and message_file is not None:
+        raise typer.BadParameter("use --message or --message-file, not both")
+    if message_file is not None:
+        text = message_file.read_text(encoding="utf-8")
+    elif message is not None:
+        text = message
+    else:
+        raise typer.BadParameter("message is required (--message or --message-file)")
+    try:
+        path = hide_path(inp, out, text, method=method, passphrase=passphrase, layout_id=layout)
+    except HideError as exc:
+        console.print(f"ERROR: {exc}")
+        raise typer.Exit(code=2) from None
+    except KeyError as exc:
+        console.print(f"ERROR: {exc}")
+        raise typer.Exit(code=2) from None
+    console.print(f"wrote {path} method={method}")
 
 
 @app.command()

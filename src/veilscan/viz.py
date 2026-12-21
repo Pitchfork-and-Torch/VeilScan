@@ -30,3 +30,15 @@ def save_overlay(path: str | Path, rgb: np.ndarray, heatmap: np.ndarray | None) 
         save_rgb(path, rgb)
         return
     save_rgb(path, overlay(rgb, heatmap))
+
+
+def save_location_overlay(path: str | Path, rgb: np.ndarray, location_map) -> None:
+    from veilscan.locate import save_location_overlay as _save
+
+    _save(path, rgb, location_map)
+
+
+def save_location_chart(path: str | Path, location_map) -> None:
+    from veilscan.locate import save_location_chart as _save
+
+    _save(path, location_map)
