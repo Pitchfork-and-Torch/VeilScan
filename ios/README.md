@@ -63,8 +63,11 @@ Pick the `VeilScan` scheme and a simulator or a connected device, then Run. Sign
 The project file is generated. After adding, removing, or renaming a source file, regenerate it and commit the result:
 
 ```bash
-brew install xcodegen
-cd ios && xcodegen generate
+# XcodeGen 2.49.1. A newer generator can rewrite the project file.
+curl -fsSL -o /tmp/xcodegen.zip \
+  https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+unzip -q /tmp/xcodegen.zip -d /tmp
+cd ios && /tmp/xcodegen/bin/xcodegen generate
 ```
 
 ## Archive and upload to App Store Connect

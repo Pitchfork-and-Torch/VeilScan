@@ -146,7 +146,6 @@
 				};
 			};
 			buildConfigurationList = 647E7DB6E192E83114E0ED4F /* Build configuration list for PBXProject "VeilScan" */;
-			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -159,6 +158,7 @@
 				DCFF8E5F6846D4B2D1A9E472 /* XCLocalSwiftPackageReference "VeilScanCore" */,
 			);
 			preferredProjectObjectVersion = 77;
+			productRefGroup = 0D7EBE5204813974E5AD3EB4 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (

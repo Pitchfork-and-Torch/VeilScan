@@ -67,9 +67,12 @@ jobs:
         run: swift test
       - name: Project file matches project.yml
         run: |
-          brew install xcodegen
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/xcodegen/bin/xcodegen"
           cd ios
-          xcodegen generate
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
           git diff --exit-code -- VeilScan.xcodeproj
       - name: Check the property lists
         run: plutil -lint ios/VeilScan/Info.plist ios/VeilScan/PrivacyInfo.xcprivacy
