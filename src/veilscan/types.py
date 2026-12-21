@@ -74,6 +74,7 @@ class EnsembleResult:
     jpeg_luma_q_43: int | None = None
     jpeg_dct_pair_34_43: float | None = None
     policy: str = "generator"
+    location_map: dict[str, Any] | None = None
 
     def to_json(self) -> dict[str, Any]:
         d = {
@@ -111,6 +112,8 @@ class EnsembleResult:
         }
         if self.camera:
             d["camera"] = self.camera
+        if self.location_map is not None:
+            d["location_map"] = self.location_map
         return d
 
 

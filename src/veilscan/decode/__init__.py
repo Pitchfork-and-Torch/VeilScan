@@ -27,7 +27,7 @@ from veilscan.decode.score import (
     utf8_text,
 )
 
-Family = Literal["container", "lsb", "qr", "jsteg", "none"]
+Family = Literal["container", "lsb", "qr", "jsteg", "hide", "none"]
 DECODE_SCHEMA = 1
 
 
@@ -64,9 +64,10 @@ class DecodeResult:
     notes: list[str] = field(default_factory=list)
     kind: str = "unknown"
     hotspots: list[Hotspot] = field(default_factory=list)
+    location_map: dict[str, Any] | None = None
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        d = {
             "schema_version": DECODE_SCHEMA,
             "found": self.found,
             "family": self.family,
@@ -78,17 +79,25 @@ class DecodeResult:
             "hotspots": [h.to_json() for h in self.hotspots[:8]],
             "candidates": [c.to_json() for c in self.candidates[:5]],
         }
+        if self.location_map is not None:
+            d["location_map"] = self.location_map
+        return d
 
 
-def decode_path(path: str | Path) -> DecodeResult:
+def decode_path(path: str | Path, passphrase: str | None = None) -> DecodeResult:
     data = Path(path).read_bytes()
-    return decode_bytes(data, source=str(path))
+    return decode_bytes(data, source=str(path), passphrase=passphrase)
 
 
-def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
+def decode_bytes(data: bytes, source: str | None = None, passphrase: str | None = None) -> DecodeResult:
     notes: list[str] = []
     kind = sniff_kind(data)
+    hide_hit = _hide_hit(data, passphrase, rgb=None, pixels=False)
     if kind in HUNT_ONLY_KINDS:
+        if hide_hit and hide_hit.text:
+            return _hide_result(hide_hit, notes, kind, rgb=None, data=data)
+        if hide_hit and hide_hit.encrypted:
+            notes.append("Encrypted hide envelope present; pass --passphrase to extract.")
         notes.append(f"{HUNT_ONLY_KINDS[kind]} is a hunt target. Keyless image decode does not read it.")
         return DecodeResult(False, "none", None, None, 0.0, notes=notes, kind=kind)
     if kind == "unknown":
@@ -97,6 +106,7 @@ def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
         notes.append(LOSSY_NOTES)
 
     scored: list[DecodeCandidate] = []
+    _push_hide(scored, hide_hit)
 
     for layout_id, _key, text in container_candidates(data):
         s = score_text(text, framed=True)
@@ -118,9 +128,14 @@ def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
     rgb, _kind, load_notes = load_raw_rgb(data)
     notes.extend(load_notes)
     hotspots: list[Hotspot] = []
+    if hide_hit is None:
+        hide_hit = _hide_hit(data, passphrase, rgb=rgb, pixels=True)
+        _push_hide(scored, hide_hit)
+    if hide_hit and hide_hit.encrypted and not hide_hit.text:
+        notes.append("Encrypted hide envelope present; pass --passphrase to extract.")
 
     if rgb is not None:
-        if lsb_safe_kind(kind):
+        if lsb_safe_kind(kind) and not _strong_payload(scored):
             _collect_lsb(rgb, scored, bbox=None, offsets=(0,))
             if not _strong_payload(scored):
                 for layout, text, s, bbox in iter_scanline_hits(rgb):
@@ -217,38 +232,123 @@ def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
                 "A localized LSB anomaly was found. If the original was a PNG, "
                 "the payload may still be intact there. This JPEG/WebP likely damaged the bits."
             )
-        return DecodeResult(
-            found=False,
-            family="none",
-            text=None,
-            layout=None,
-            confidence=0.0,
+        return _with_map(
+            DecodeResult(
+                found=False,
+                family="none",
+                text=None,
+                layout=None,
+                confidence=0.0,
+                candidates=ordered[:5],
+                notes=_uniq(notes),
+                kind=kind,
+                hotspots=hotspots,
+            ),
+            rgb,
+            data,
+            hide_hit,
+        )
+
+    fam: Family
+    if top.family in ("container", "lsb", "qr", "jsteg", "hide"):
+        fam = top.family  # type: ignore[assignment]
+    else:
+        fam = "lsb"
+    return _with_map(
+        DecodeResult(
+            found=True,
+            family=fam,
+            text=top.text,
+            layout=top.layout,
+            confidence=float(top.score),
             candidates=ordered[:5],
             notes=_uniq(notes),
             kind=kind,
             hotspots=hotspots,
-        )
-
-    fam: Family
-    if top.family in ("container", "lsb", "qr", "jsteg"):
-        fam = top.family  # type: ignore[assignment]
-    else:
-        fam = "lsb"
-    return DecodeResult(
-        found=True,
-        family=fam,
-        text=top.text,
-        layout=top.layout,
-        confidence=float(top.score),
-        candidates=ordered[:5],
-        notes=_uniq(notes),
-        kind=kind,
-        hotspots=hotspots,
+        ),
+        rgb,
+        data,
+        hide_hit,
     )
 
 
 def _strong_payload(scored: list[DecodeCandidate]) -> bool:
-    return any(c.score >= 0.90 and len(c.text) >= 8 and c.family in {"lsb", "qr", "jsteg"} for c in scored)
+    return any(
+        c.score >= 0.90 and len(c.text) >= 8 and c.family in {"lsb", "qr", "jsteg", "hide"}
+        for c in scored
+    )
+
+
+def _hide_hit(data: bytes, passphrase: str | None, rgb, pixels: bool):
+    from veilscan.hide import extract_hidden
+
+    return extract_hidden(data, passphrase=passphrase, rgb=rgb, pixels=pixels)
+
+
+def _push_hide(scored: list[DecodeCandidate], hide_hit) -> None:
+    if hide_hit is None or not hide_hit.text:
+        return
+    scored.append(
+        DecodeCandidate(
+            layout=hide_hit.layout,
+            text=hide_hit.text,
+            score=1.0,
+            framed=True,
+            family=hide_hit.family,
+            bbox=hide_hit.bbox,
+        )
+    )
+
+
+def _hide_result(hide_hit, notes: list[str], kind: str, rgb, data: bytes) -> DecodeResult:
+    cand = DecodeCandidate(
+        layout=hide_hit.layout,
+        text=hide_hit.text,
+        score=1.0,
+        framed=True,
+        family=hide_hit.family,
+        bbox=hide_hit.bbox,
+    )
+    fam: Family
+    if hide_hit.family in ("container", "lsb", "qr", "jsteg", "hide"):
+        fam = hide_hit.family
+    else:
+        fam = "hide"
+    return _with_map(
+        DecodeResult(
+            found=True,
+            family=fam,
+            text=hide_hit.text,
+            layout=hide_hit.layout,
+            confidence=1.0,
+            candidates=[cand],
+            notes=_uniq(notes),
+            kind=kind,
+        ),
+        rgb,
+        data,
+        hide_hit,
+    )
+
+
+def _with_map(result: DecodeResult, rgb, data: bytes, hide_hit) -> DecodeResult:
+    from veilscan.locate import build_location_map
+
+    regions = []
+    if hide_hit is not None and hide_hit.bbox:
+        regions.append((*hide_hit.bbox, "text", 1.0))
+    if result.found and result.candidates:
+        bb = result.candidates[0].bbox
+        if bb:
+            regions.append((*bb, "text", float(result.confidence)))
+    result.location_map = build_location_map(
+        rgb,
+        hotspots=result.hotspots,
+        regions=regions or None,
+        text_found=bool(result.found),
+        source_bytes=data,
+    ).to_json()
+    return result
 
 
 def _collect_lsb(

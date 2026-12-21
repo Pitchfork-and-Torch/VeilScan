@@ -152,10 +152,10 @@ def _fuse_calibrated(
         if mix.get("mode") != "specialist_or":
             fused.present = fused.score >= fused.threshold
         _stamp_jpeg(fused, mix, blockiness, container, jpeg_info)
-        return _attach_camera(fused, cfg)
+        return _attach_location(_attach_camera(fused, cfg), rgb, source_bytes)
     fused = fuse(results, cfg.weights, threshold, shape, peak_ok=cfg.peak_ok, mix=mix)
     _stamp_jpeg(fused, mix, blockiness, container, jpeg_info)
-    return _attach_camera(fused, cfg)
+    return _attach_location(_attach_camera(fused, cfg), rgb, source_bytes)
 
 
 def _stamp_jpeg(fused: EnsembleResult, mix: dict, blockiness: float, container: bool, info: dict) -> None:
@@ -179,6 +179,23 @@ def _stamp_jpeg(fused: EnsembleResult, mix: dict, blockiness: float, container: 
                 pair = float(raw)
                 break
     fused.jpeg_dct_pair_34_43 = pair
+
+
+def _attach_location(
+    fused: EnsembleResult,
+    rgb: np.ndarray | None,
+    source_bytes: bytes | None,
+) -> EnsembleResult:
+    from veilscan.locate import build_location_map
+
+    loc = build_location_map(
+        rgb,
+        heatmap=fused.heatmap,
+        detectors=fused.detectors,
+        source_bytes=source_bytes,
+    )
+    fused.location_map = loc.to_json()
+    return fused
 
 
 def apply_present_policy(fused: EnsembleResult, policy: str | None = None) -> EnsembleResult:
