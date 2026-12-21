@@ -1,0 +1,852 @@
+{
+ "passes": {
+  "info-utf16.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "info:ICMT",
+     "confidence": 0.98,
+     "evidence": "RIFF LIST/INFO ICMT",
+     "flag_hit": true,
+     "text": "FLAG{wav-info-utf16}",
+     "offset": 56,
+     "extra": {
+      "flags": [
+       "FLAG{wav-info-utf16}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "bext.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "bext:description",
+     "confidence": 0.98,
+     "evidence": "Broadcast Wave bext description",
+     "flag_hit": true,
+     "text": "FLAG{wav-bext-desc}",
+     "offset": 44,
+     "extra": {
+      "flags": [
+       "FLAG{wav-bext-desc}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "ixml-utf16.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "ixml:text",
+     "confidence": 0.98,
+     "evidence": "RIFF iXML",
+     "flag_hit": true,
+     "text": "1.52\nFLAG{wav-ixml-utf16}",
+     "offset": 44,
+     "extra": {
+      "flags": [
+       "FLAG{wav-ixml-utf16}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "ixml-utf8.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "ixml:text",
+     "confidence": 0.98,
+     "evidence": "RIFF iXML",
+     "flag_hit": true,
+     "text": "1.52\nFLAG{wav-ixml-utf8}",
+     "offset": 44,
+     "extra": {
+      "flags": [
+       "FLAG{wav-ixml-utf8}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "lsb16.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "pcm16-ch0-b0-fwd-msb",
+     "confidence": 0.96,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-pcm16-lsb}\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+     "extra": {
+      "flags": [
+       "FLAG{wav-pcm16-lsb}"
+      ],
+      "kind": "flags"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    },
+    {
+     "family": "audio",
+     "method": "pcm16-ch0-b0-fwd-msb",
+     "confidence": 0.93,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-pcm16-lsb}",
+     "extra": {
+      "flags": [
+       "FLAG{wav-pcm16-lsb}"
+      ],
+      "kind": "strings"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "lsb8.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "pcm8-ch0-b0-fwd-msb",
+     "confidence": 0.96,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-pcm8-lsb}\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+     "extra": {
+      "flags": [
+       "FLAG{wav-pcm8-lsb}"
+      ],
+      "kind": "flags"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    },
+    {
+     "family": "audio",
+     "method": "pcm8-ch0-b0-fwd-msb",
+     "confidence": 0.93,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-pcm8-lsb}",
+     "extra": {
+      "flags": [
+       "FLAG{wav-pcm8-lsb}"
+      ],
+      "kind": "strings"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "lsb-right.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "pcm16-ch1-b0-fwd-msb",
+     "confidence": 0.96,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-stereo-right}\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+     "extra": {
+      "flags": [
+       "FLAG{wav-stereo-right}"
+      ],
+      "kind": "flags"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    },
+    {
+     "family": "audio",
+     "method": "pcm16-ch1-b0-fwd-msb",
+     "confidence": 0.93,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-stereo-right}",
+     "extra": {
+      "flags": [
+       "FLAG{wav-stereo-right}"
+      ],
+      "kind": "strings"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "lsb-rev.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "pcm16-ch0-b0-rev-msb",
+     "confidence": 0.96,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-lsb-reversed}\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+     "extra": {
+      "flags": [
+       "FLAG{wav-lsb-reversed}"
+      ],
+      "kind": "flags"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    },
+    {
+     "family": "audio",
+     "method": "pcm16-ch0-b0-rev-msb",
+     "confidence": 0.93,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{wav-lsb-reversed}",
+     "extra": {
+      "flags": [
+       "FLAG{wav-lsb-reversed}"
+      ],
+      "kind": "strings"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "tone.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "spectrogram-tone",
+     "confidence": 0.97,
+     "evidence": "VSPEC1 exact-bin bytes",
+     "flag_hit": true,
+     "text": "FLAG{wav-tone-bytes}",
+     "extra": {
+      "flags": [
+       "FLAG{wav-tone-bytes}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "qr.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "spectrogram-qr",
+     "confidence": 0.95,
+     "evidence": "QR on exact-bin spectrogram",
+     "flag_hit": true,
+     "text": "FLAG{wav-spectrogram-qr}",
+     "extra": {
+      "flags": [
+       "FLAG{wav-spectrogram-qr}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "id3.mp3": {
+   "kind": "mp3",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "id3",
+     "confidence": 0.99,
+     "evidence": "ID3 text",
+     "flag_hit": true,
+     "text": "FLAG{mp3-id3}",
+     "extra": {
+      "flags": [
+       "FLAG{mp3-id3}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "ID3 text fields: 1.",
+    "miniaudio is not installed. PCM walks skipped."
+   ]
+  },
+  "flac-comment.flac": {
+   "kind": "flac",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "flac-comment",
+     "confidence": 0.99,
+     "evidence": "FLAC Vorbis comment",
+     "flag_hit": true,
+     "text": "FLAG{flac-comment}",
+     "extra": {
+      "flags": [
+       "FLAG{flac-comment}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "FLAC Vorbis comments: 1.",
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "flac-lsb.flac": {
+   "kind": "flac",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "pcm16-ch0-b0-fwd-msb",
+     "confidence": 0.96,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{flac-lsb}\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+     "extra": {
+      "flags": [
+       "FLAG{flac-lsb}"
+      ],
+      "kind": "flags"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    },
+    {
+     "family": "audio",
+     "method": "pcm16-ch0-b0-fwd-msb",
+     "confidence": 0.93,
+     "evidence": "pcm sample LSB",
+     "flag_hit": true,
+     "text": "FLAG{flac-lsb}",
+     "extra": {
+      "flags": [
+       "FLAG{flac-lsb}"
+      ],
+      "kind": "strings"
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "list-after.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "info:ICMT",
+     "confidence": 0.98,
+     "evidence": "RIFF LIST/INFO ICMT",
+     "flag_hit": true,
+     "text": "note FLAG{info_bom}",
+     "offset": 192,
+     "extra": {
+      "flags": [
+       "FLAG{info_bom}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "odd-junk.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "info:INAM",
+     "confidence": 0.98,
+     "evidence": "RIFF LIST/INFO INAM",
+     "flag_hit": true,
+     "text": "FLAG{odd_chunk}",
+     "offset": 68,
+     "extra": {
+      "flags": [
+       "FLAG{odd_chunk}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "trunc-data.wav": {
+   "kind": "wav",
+   "findings": [],
+   "notes": [
+    "RIFF WAVE is not PCM 8/16 mono or stereo. Sample LSB and spectrogram skipped."
+   ]
+  },
+  "float-info.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "info:ICMT",
+     "confidence": 0.98,
+     "evidence": "RIFF LIST/INFO ICMT",
+     "flag_hit": true,
+     "text": "FLAG{float_info}",
+     "offset": 56,
+     "extra": {
+      "flags": [
+       "FLAG{float_info}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "RIFF WAVE is not PCM 8/16 mono or stereo. Sample LSB and spectrogram skipped."
+   ]
+  },
+  "ixml-doctype.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "ixml:raw",
+     "confidence": 0.98,
+     "evidence": "RIFF iXML",
+     "flag_hit": true,
+     "text": "<!DOCTYPE a [<!ENTITY x \"EXPANDED\">]><BWFXML><NOTE>&x; FLAG{ixml_raw}</NOTE></BWFXML>",
+     "offset": 44,
+     "extra": {
+      "flags": [
+       "FLAG{ixml_raw}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "ixml-decl2.wav": {
+   "kind": "wav",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "ixml:text",
+     "confidence": 0.98,
+     "evidence": "RIFF iXML",
+     "flag_hit": true,
+     "text": "FLAG{decl2}",
+     "offset": 44,
+     "extra": {
+      "flags": [
+       "FLAG{decl2}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "Spectrogram still is magnitude. Letter OCR runs when tesseract is on PATH. Automated audio hits are PCM LSB, VSPEC1 tone bytes, a QR in frequency bins, LIST/INFO text, a bext description, an iXML note, and that OCR line."
+   ]
+  },
+  "id3-title.mp3": {
+   "kind": "mp3",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "id3",
+     "confidence": 0.99,
+     "evidence": "ID3 text",
+     "flag_hit": true,
+     "text": "FLAG{tit2}",
+     "extra": {
+      "flags": [
+       "FLAG{tit2}",
+       "FLAG{after-title}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "ID3 text fields: 2.",
+    "miniaudio is not installed. PCM walks skipped."
+   ]
+  },
+  "id3-ext23.mp3": {
+   "kind": "mp3",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "id3",
+     "confidence": 0.99,
+     "evidence": "ID3 text",
+     "flag_hit": true,
+     "text": "FLAG{id3-ext-v23}",
+     "extra": {
+      "flags": [
+       "FLAG{id3-ext-v23}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "ID3 text fields: 1.",
+    "miniaudio is not installed. PCM walks skipped."
+   ]
+  },
+  "id3-ext24.mp3": {
+   "kind": "mp3",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "id3",
+     "confidence": 0.99,
+     "evidence": "ID3 text",
+     "flag_hit": true,
+     "text": "FLAG{id3-ext-v24}",
+     "extra": {
+      "flags": [
+       "FLAG{id3-ext-v24}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "ID3 text fields: 1.",
+    "miniaudio is not installed. PCM walks skipped."
+   ]
+  },
+  "id3-utf16.mp3": {
+   "kind": "mp3",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "id3",
+     "confidence": 0.99,
+     "evidence": "ID3 text",
+     "flag_hit": true,
+     "text": "FLAG{id3-utf16}",
+     "extra": {
+      "flags": [
+       "FLAG{id3-utf16}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "ID3 text fields: 1.",
+    "miniaudio is not installed. PCM walks skipped."
+   ]
+  },
+  "id3-digit.mp3": {
+   "kind": "mp3",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "id3",
+     "confidence": 0.99,
+     "evidence": "ID3 text",
+     "flag_hit": true,
+     "text": "FLAG{digit_frame}",
+     "extra": {
+      "flags": [
+       "FLAG{digit_frame}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "ID3 text fields: 1.",
+    "miniaudio is not installed. PCM walks skipped."
+   ]
+  },
+  "flac-utf8.flac": {
+   "kind": "flac",
+   "findings": [
+    {
+     "family": "audio",
+     "method": "flac-comment",
+     "confidence": 0.99,
+     "evidence": "FLAC Vorbis comment",
+     "flag_hit": true,
+     "text": "FLAG{flac_utf8}",
+     "extra": {
+      "flags": [
+       "FLAG{flac_utf8}"
+      ]
+     },
+     "chain": [],
+     "depth": 0,
+     "tier": "hit"
+    }
+   ],
+   "notes": [
+    "FLAC Vorbis comments: 3.",
+    "Decoded PCM was empty."
+   ]
+  }
+ },
+ "flac": {
+  "flac-comment.flac": {
+   "channels": 1,
+   "sample_rate": 8000,
+   "samples": 256,
+   "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+  },
+  "flac-lsb.flac": {
+   "channels": 1,
+   "sample_rate": 8000,
+   "samples": 256,
+   "sha256": "ffd679e92a375289db14b6ed537f480ad7a43a2c05e442e5c718b051c6dc9ae7"
+  },
+  "flac-utf8.flac": {
+   "channels": 1,
+   "sample_rate": 8000,
+   "samples": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "text": {
+  "info": [
+   {
+    "hex": "464c41477b706c61696e7d00",
+    "text": "FLAG{plain}"
+   },
+   {
+    "hex": "fffe46004c00410047007b006c0065007d00",
+    "text": "FLAG{le}"
+   },
+   {
+    "hex": "feff0046004c00410047007b00620065007d",
+    "text": "FLAG{be}"
+   },
+   {
+    "hex": "6e006f007400650020007400650078007400",
+    "text": "note text"
+   },
+   {
+    "hex": "006e006f0074006500200074006500780074",
+    "text": "note text"
+   },
+   {
+    "hex": "636166e92020",
+    "text": "caf\u00e9"
+   },
+   {
+    "hex": "fffe780041",
+    "text": "x\ufffd"
+   }
+  ],
+  "ixml": [
+   {
+    "hex": "3c613e464c41477b787d3c2f613e",
+    "text": "<a>FLAG{x}</a>"
+   },
+   {
+    "hex": "efbbbf3c613e743c2f613e00",
+    "text": "<a>t</a>"
+   },
+   {
+    "hex": "fffe3c0061003e0075003c002f0061003e0000",
+    "text": "<a>u</a>"
+   },
+   {
+    "hex": "3c613e636166e93c2f613e",
+    "text": "<a>caf\u00e9</a>"
+   }
+  ],
+  "visible": [
+   {
+    "xml": "<BWFXML><NOTE>take one</NOTE><SCENE>s</SCENE></BWFXML>",
+    "method": "ixml:text",
+    "text": "take one\ns"
+   },
+   {
+    "xml": "<!DOCTYPE a [<!ENTITY x \"EXPANDED\">]><BWFXML><NOTE>&x;</NOTE></BWFXML>",
+    "method": "ixml:raw",
+    "text": "<!DOCTYPE a [<!ENTITY x \"EXPANDED\">]><BWFXML><NOTE>&x;</NOTE></BWFXML>"
+   },
+   {
+    "xml": "<?xml version='1.0'?><a>t</a>",
+    "method": "ixml:text",
+    "text": "t"
+   },
+   {
+    "xml": "<?xml version='1.0'?>\n<?xml version='1.0'?><a/>",
+    "method": "ixml:text",
+    "text": ""
+   },
+   {
+    "xml": "<a><b>1</b>tail</a>",
+    "method": "ixml:text",
+    "text": "1\ntail"
+   },
+   {
+    "xml": "<a><![CDATA[FLAG{cd}]]></a>",
+    "method": "ixml:text",
+    "text": "FLAG{cd}"
+   }
+  ]
+ },
+ "id3": [
+  {
+   "file": "id3.mp3",
+   "texts": [
+    "\ufeffFLAG{mp3-id3}"
+   ]
+  },
+  {
+   "file": "id3-title.mp3",
+   "texts": [
+    "FLAG{tit2}",
+    "FLAG{after-title}"
+   ]
+  },
+  {
+   "file": "id3-ext23.mp3",
+   "texts": [
+    "FLAG{id3-ext-v23}"
+   ]
+  },
+  {
+   "file": "id3-ext24.mp3",
+   "texts": [
+    "FLAG{id3-ext-v24}"
+   ]
+  },
+  {
+   "file": "id3-utf16.mp3",
+   "texts": [
+    "FLAG{id3-utf16}"
+   ]
+  },
+  {
+   "file": "id3-digit.mp3",
+   "texts": [
+    "FLAG{digit_frame}"
+   ]
+  }
+ ],
+ "comments": [
+  {
+   "file": "flac-comment.flac",
+   "texts": [
+    "DESCRIPTION=FLAG{flac-comment}"
+   ]
+  },
+  {
+   "file": "flac-utf8.flac",
+   "texts": [
+    "TITLE=clean",
+    "COMMENT=FLAG{flac_utf8}",
+    "BAD=\u00ff"
+   ]
+  }
+ ]
+}

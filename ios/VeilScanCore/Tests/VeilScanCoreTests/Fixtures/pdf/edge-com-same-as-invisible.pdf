@@ -1,0 +1,26 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R  >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>
+endobj
+4 0 obj
+<<  /Length 30 >>
+stream
+BT 3 Tr (same text here) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Title (Note) >>
+endobj
+% same text here
+trailer
+<< /Root 1 0 R /Info 5 0 R >>
+startxref
+0
+%%EOF
