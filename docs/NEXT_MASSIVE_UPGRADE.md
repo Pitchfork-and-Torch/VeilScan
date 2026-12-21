@@ -4,7 +4,7 @@
 image, WAV, MP3, FLAC, PDF, archive, and container files. `veilscan scan` stays the AWPD presence module.
 No watermark remover.
 
-Package: `3.0.0`. Public, source-available repo (see `LICENSE`).
+Package: `3.1.0`. Public, source-available repo (see `LICENSE`).
 
 ## Parked leftover (do not retrain)
 

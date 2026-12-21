@@ -52,5 +52,5 @@ public struct RunControl: Sendable {
 
 public enum VeilScanInfo {
     /// Version of the reference engine this port matches.
-    public static let engineVersion = "3.0.0"
+    public static let engineVersion = "3.1.0"
 }

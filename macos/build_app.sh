@@ -49,7 +49,7 @@ rsync -a \
   --exclude '__pycache__/' \
   --exclude '*.pyc' \
   --exclude '__editable__.veilscan*' \
-  --exclude 'veilscan-3.0.0.dist-info/' \
+  --exclude 'veilscan-*.dist-info/' \
   --exclude '_pytest/' \
   --exclude 'pytest/' \
   --exclude 'pytest-*.dist-info/' \

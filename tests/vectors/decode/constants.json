@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "engine_version": "3.0.0",
+  "engine_version": "3.1.0",
   "accept_score": 0.85,
   "max_message_bytes": 4096,
   "min_framed_chars": 6,
