@@ -37,7 +37,7 @@
 #      macos/VeilScanHelper.entitlements, then any nested framework, then
 #      the app with macos/VeilScan.entitlements.
 #   6. Builds the signed installer macos/dist/VeilScan-MAS.pkg.
-#   7. Runs the same checks as --verify.
+#   7. Runs the same checks as --verify, including a scan for symbols App Review rejects.
 #
 # The script stops with a message when an identity or the profile is missing,
 # when the profile does not match the app, or when an entitlements file would
@@ -390,6 +390,13 @@ verify_package() {
   done < <("$PYTHON" "$MACOS/scripts/macho_files.py" "$STAGE_APP")
   echo "checked $libs libraries and frameworks, and $exes helper executables"
   [[ $exes -ge 1 ]] || problem "no helper executable was found inside the app"
+
+  step "Verify the App Store symbol check"
+  if "$PYTHON" "$MACOS/scripts/scan_store_symbols.py" "$STAGE_APP"; then
+    echo "no rejected App Store symbols"
+  else
+    problem "the app imports a non-public or deprecated symbol App Review rejects"
+  fi
 
   step "Verify the App Store text check"
   rejected="$(files_with_rejected_text "$STAGE_APP")"

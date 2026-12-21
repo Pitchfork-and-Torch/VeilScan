@@ -37,6 +37,7 @@ htmlcov/
 .wrangler/
 
 macos/.build/
+macos/.cache/
 macos/dist/
 
 ios/**/.build/

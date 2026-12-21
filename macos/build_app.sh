@@ -66,6 +66,11 @@ mkdir -p "$PYLIB/configs" "$PYLIB/checkpoints"
 rsync -a "$ROOT/configs/" "$PYLIB/configs/"
 cp "$ROOT/checkpoints/residual_cnn.pt" "$ROOT/checkpoints/fsnet_lite.pt" "$ROOT/checkpoints/manifest.json" "$PYLIB/checkpoints/"
 
+echo "Preparing the bundled runtime for App Store symbol rules"
+"$VENV_PY" "$MACOS/scripts/prepare_runtime.py" \
+  "$APP/Contents/Resources/python" \
+  "$MACOS/.cache/wheels"
+
 if [[ -f "$APP/Contents/Resources/python/lib/libpython3.12.dylib" ]]; then
   install_name_tool -id "@loader_path/libpython3.12.dylib" \
     "$APP/Contents/Resources/python/lib/libpython3.12.dylib"
@@ -111,10 +116,17 @@ import cv2  # noqa: F401
 import PIL  # noqa: F401
 import yaml  # noqa: F401
 import torch  # noqa: F401
-print("smoke-ok", veilscan.__file__)
+import scipy
+from scipy.linalg import inv
+if inv([[1.0, 0.0], [0.0, 1.0]]).shape != (2, 2):
+    raise SystemExit("scipy.linalg.inv failed")
+print("smoke-ok", veilscan.__file__, "scipy", scipy.__version__)
 PY
 )
 rm -rf "$SMOKE_HOME"
+
+echo "Checking App Store symbols"
+"$VENV_PY" "$MACOS/scripts/scan_store_symbols.py" "$APP"
 
 echo "Stripping metadata and signing for local use"
 xattr -cr "$APP"
