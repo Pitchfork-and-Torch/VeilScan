@@ -101,7 +101,7 @@ struct RootView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("VeilScan")
                     .font(.title2.weight(.semibold))
-                Text("Watermark check, keyless decode, forensic hunt.")
+                Text("Watermark check, hidden messages, forensic hunt.")
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
             }
@@ -231,12 +231,31 @@ struct RootView: View {
     private var modeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("Mode")
-            Picker("Mode", selection: $model.mode) {
-                ForEach(WorkMode.allCases) { mode in
-                    Text(mode.title).tag(mode)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(StudioMode.allCases) { mode in
+                        Button {
+                            model.mode = mode
+                        } label: {
+                            Text(mode.title)
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .foregroundStyle(model.mode == mode ? Theme.ink : .white)
+                                .background(
+                                    Capsule(style: .continuous)
+                                        .fill(model.mode == mode ? Theme.teal : Color.white.opacity(0.06))
+                                )
+                                .overlay(
+                                    Capsule(style: .continuous)
+                                        .stroke(model.mode == mode ? Theme.teal : Theme.cardStroke, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(model.mode == mode ? .isSelected : [])
+                    }
                 }
             }
-            .pickerStyle(.segmented)
             .disabled(model.running)
             Text(model.mode.blurb)
                 .font(.footnote)
@@ -264,11 +283,45 @@ struct RootView: View {
                 }
                 .card()
             case .decode:
-                Text("Decode has no options. It reads sequential LSB layouts, PNG text chunks, JPEG comments, and EXIF text.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .card()
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Reads sequential LSB layouts, PNG text, JPEG comments, EXIF text, and a message hidden on this device.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Divider().overlay(Theme.cardStroke)
+                    passphraseFields
+                }
+                .card()
+            case .hide:
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Message")
+                        .font(.subheadline.weight(.semibold))
+                    TextEditor(text: $model.message)
+                        .scrollContentBackground(.hidden)
+                        .frame(minHeight: 88, maxHeight: 140)
+                        .padding(8)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(Color.white.opacity(0.07))
+                        )
+                    Picker("Method", selection: $model.hideMethod) {
+                        ForEach(HideMethod.allCases) { method in
+                            Text(method.title).tag(method)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    Text(model.hideMethod.detail)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Divider().overlay(Theme.cardStroke)
+                    passphraseFields
+                    Text("This writes a new file. The original stays as it is, and no watermark is removed.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .card()
             case .hunt, .casework:
                 VStack(alignment: .leading, spacing: 12) {
                     Toggle(isOn: $model.deep) {
@@ -306,11 +359,39 @@ struct RootView: View {
                         Divider().overlay(Theme.cardStroke)
                         Toggle("Include plain text files", isOn: $model.includeText)
                     }
+                    Divider().overlay(Theme.cardStroke)
+                    passphraseFields
                 }
                 .card()
             }
         }
         .disabled(model.running)
+    }
+
+    private var passphraseFields: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(model.mode == .hide ? "Protect with a passphrase" : "Passphrase", isOn: $model.usePassphrase)
+            if model.usePassphrase {
+                SecureField("Passphrase", text: $model.passphrase)
+                    .textContentType(.password)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(Color.white.opacity(0.07))
+                    )
+            }
+            Text(
+                model.mode == .hide
+                    ? "The same passphrase opens the message in Decode or Hunt on this device."
+                    : "Opens a message sealed by Hide on this device. An unknown key stays unread."
+            )
+            .font(.caption)
+            .foregroundStyle(Theme.muted)
+            .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var runSection: some View {
@@ -331,7 +412,10 @@ struct RootView: View {
                         #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     model.run()
                 } label: {
-                    Label("Run \(model.mode.title)", systemImage: "play.fill")
+                    Label(
+                        model.mode == .hide ? "Hide message" : "Run \(model.mode.title)",
+                        systemImage: model.mode == .hide ? "eye.slash" : "play.fill"
+                    )
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!model.canRun)

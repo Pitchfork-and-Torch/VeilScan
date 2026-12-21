@@ -3,7 +3,7 @@
 /// Keyless plaintext decoder: container text, sequential LSB, bit-plane QR, and JSteg.
 public enum KeylessDecoder {
     /// Decode a file. Never throws: an unreadable file is a result with `found == false` and a note.
-    public static func decode(_ data: [UInt8], control: RunControl = .none) -> DecodeResult {
+    public static func decode(_ data: [UInt8], control: RunControl = .none, passphrase: String? = nil) -> DecodeResult {
         var notes: [String] = []
         let kind = Container.sniffKind(data)
         if let label = Container.huntOnlyKinds[kind] {
@@ -93,11 +93,22 @@ public enum KeylessDecoder {
             }
         }
 
+        let phrase = passphrase.flatMap { $0.isEmpty ? nil : $0 }
+        if let hit = HideMessage.read(data: data, passphrase: phrase) {
+            absorb(hit, search: &search, notes: &notes)
+        }
+        if let rgb = pixels, let hit = HideMessage.read(raster: rgb, passphrase: phrase) {
+            absorb(hit, search: &search, notes: &notes)
+        }
+
         let accept = Layouts.acceptScore
+        var hidden: [Int] = []
         var containers: [Int] = []
         var others: [Int] = []
         for (i, c) in search.scored.enumerated() where c.score >= accept {
-            if c.family == "container" {
+            if c.layout.hasPrefix("hide-") {
+                hidden.append(i)
+            } else if c.family == "container" {
                 containers.append(i)
             } else {
                 others.append(i)
@@ -117,7 +128,8 @@ public enum KeylessDecoder {
         }
         others.sort(by: ranked)
         containers.sort(by: ranked)
-        let ordered = (containers + others).prefix(5).map { scored[$0] }
+        hidden.sort(by: ranked)
+        let ordered = (hidden + containers + others).prefix(5).map { scored[$0] }
         let top = ordered.first
 
         if let first = hotspots.first {
@@ -143,6 +155,17 @@ public enum KeylessDecoder {
             found: true, family: known.contains(top.family) ? top.family : "lsb", text: top.text,
             layout: top.layout, confidence: top.score, candidates: ordered, notes: unique(notes), kind: kind,
             hotspots: hotspots)
+    }
+
+    private static func absorb(_ hit: HideHit, search: inout Search, notes: inout [String]) {
+        if let text = hit.text, !text.isEmpty {
+            search.append(
+                DecodeCandidate(
+                    layout: hit.layout, text: text, score: 0.99, framed: true,
+                    family: hit.method == "lsb" ? "lsb" : "container", bbox: hit.box))
+        } else if hit.sealed {
+            notes.append(hit.rejected ? HideMessage.rejectedNote : HideMessage.sealedNote)
+        }
     }
 
     private static func unique(_ rows: [String]) -> [String] {

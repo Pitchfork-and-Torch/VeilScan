@@ -1,6 +1,6 @@
 # VeilScan for iPhone and iPad
 
-A native app for VeilScan 3.0.0. It checks an image for an invisible watermark, reads keyless plaintext, and hunts a file or a folder for hidden text. It does not remove a watermark.
+A native app for VeilScan 3.1.0. It checks an image for an invisible watermark, hides a message in a new file, reads that message back, and hunts a file or a folder for hidden text. It does not remove a watermark.
 
 Everything runs on the device. The app makes no network calls, has no analytics, and links no third-party code.
 
@@ -9,7 +9,7 @@ Everything runs on the device. The app makes no network calls, has no analytics,
 | Bundle ID | `xyz.jonbailey.veilscan` |
 | Team | `SUY22YBLJJ` |
 | App Store Connect app | `6849998770` |
-| Version / build | `3.0.0` / `3.0.0` |
+| Version / build | `3.1.0` / `3.1.0` |
 | Minimum system | iOS 17, iPhone and iPad |
 | Export compliance | `ITSAppUsesNonExemptEncryption = false` |
 
@@ -41,13 +41,15 @@ iOS cannot start a Python process, so the engine is a Swift port of `src/veilsca
 - **Decode** recovers keyless plaintext from one image: sequential LSB layouts, bit-plane QR, JSteg on JPEG luma coefficients, PNG `tEXt` / `zTXt` / `iTXt`, JPEG `COM`, and EXIF text. It lists the ranked candidates with their layout and confidence.
 - **Hunt** extracts hidden text and metadata from one file: images, WAV / FLAC / MP3, PDF, ZIP and other archives. It runs under the work budget of `configs/hunt.yaml`, or the millisecond budget you type. When a cap stops some work, the report says which step was skipped and why, and `complete` is false.
 - **Case** hunts every file in a folder and reports each file's status, hit counts, and flags.
+- **Hide** writes your own message into a new file. Pick a photo or any file, type the message, and choose low bits of a lossless PNG, a PNG text chunk, or a trailer with a header and a checksum. An optional passphrase seals the message. Decode and Hunt on this device open it with the same phrase. Share or export saves the new file. The original is left as it is.
+- **Signal map** appears after a scan of one image. A heatmap sits on the picture and a chart shows hidden text, low-bit anomalies, and watermark energy. Each layer can be turned off.
 
-Inputs come from the photo library or from Files. A photo is read as its original bytes; the app never re-encodes a picture before analysis, because re-encoding would destroy what it is looking for. Every report can be copied, shared, or exported as JSON. The JSON has the same fields as `veilscan scan --json`, `decode --json`, `hunt --json`, and `case --json`.
+Inputs come from the photo library or from Files. A photo is read as its original bytes; the app never re-encodes a picture before analysis, because re-encoding would destroy what it is looking for. Hide writes a separate file and does not replace the original. Every report can be copied, shared, or exported as JSON. The JSON has the same fields as `veilscan scan --json`, `decode --json`, `hunt --json`, and `case --json`.
 
 Honest limits, which the app also states on its limits sheet:
 
 - It never removes, weakens, or rewrites a watermark.
-- Decode reads keyless plaintext only. It does not break keyed or encrypted payloads.
+- Decode reads keyless plaintext, and a message sealed by Hide when you type the passphrase. It does not break an unknown key.
 - Present means the statistics look like an embedded mark at the locked operating point. It is not proof, and Clean is not proof of absence.
 
 ## Build and run in Xcode

@@ -103,7 +103,7 @@ public enum VeilRunner {
         }
         let data = try request.items[0].load()
         control.progress("Decoding \(request.items[0].name)", nil)
-        let result = KeylessDecoder.decode(data, control: control)
+        let result = KeylessDecoder.decode(data, control: control, passphrase: phrase(request.passphrase))
         return try ReportDocument(kind: .decode, json: result.toJSON())
     }
 
@@ -116,7 +116,8 @@ public enum VeilRunner {
         let item = request.items[0]
         let data = try item.load()
         control.progress("Hunting \(item.name)", nil)
-        let options = HuntOptions(deep: request.deep, wallMs: request.budgetMs, control: control)
+        let options = HuntOptions(
+            deep: request.deep, wallMs: request.budgetMs, control: control, passphrase: phrase(request.passphrase))
         let result: HuntResult
         do {
             result = try Hunt.run(data: data, path: item.name, options: options)
@@ -131,7 +132,8 @@ public enum VeilRunner {
             return try hunt(request, control: control, notice: "Case looks at a folder. This file was hunted instead.")
         }
         let options = CaseOptions(
-            deep: request.deep, includeText: request.includeText, wallMs: request.budgetMs, control: control)
+            deep: request.deep, includeText: request.includeText, wallMs: request.budgetMs, control: control,
+            passphrase: phrase(request.passphrase))
         if request.items.count == 1, case .folder(let root) = request.items[0].source {
             let json = CaseHunt.run(folder: root, options: options)
             return try ReportDocument(kind: .caseReport, json: json)
@@ -174,6 +176,10 @@ public enum VeilRunner {
         } catch {
             throw WorkError(describe(error))
         }
+    }
+
+    private static func phrase(_ text: String) -> String? {
+        text.isEmpty ? nil : text
     }
 
     static func describe(_ error: Error) -> String {

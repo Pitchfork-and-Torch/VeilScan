@@ -38,6 +38,23 @@ public enum CorePasses {
             )
             if ctx.done() { return }
         }
+        if ctx.done() { return }
+        guard let hit = HideMessage.read(data: ctx.data, passphrase: ctx.shared.passphrase) else { return }
+        if let text = hit.text, !text.isEmpty {
+            if ctx.result.findings.contains(where: { $0.text == text }) { return }
+            ctx.emit(
+                HuntFinding(
+                    family: "container",
+                    method: hit.layout,
+                    confidence: 0.99,
+                    evidence: hit.sealed ? "sealed message opened with the passphrase" : "message hidden in the file",
+                    text: text,
+                    offset: hit.offset,
+                    length: hit.length
+                ))
+        } else if hit.sealed {
+            ctx.note(hit.rejected ? HideMessage.rejectedNote : HideMessage.sealedNote)
+        }
     }
 
     static func memberText(_ raw: [UInt8]) -> String? {

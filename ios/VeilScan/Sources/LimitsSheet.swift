@@ -28,8 +28,9 @@ struct LimitsSheet: View {
                             lines: [
                                 "Everything runs on this device. The app makes no network connection of any kind.",
                                 "No analytics, no telemetry, no accounts, no ads, and no third-party code.",
-                                "Files you pick are read in place. Photos are read as the original file and are never re-encoded.",
-                                "A report leaves the app only when you copy, share, or export it yourself.",
+                                "Files you pick are read in place. Photos are read as the original file and are never re-encoded before a scan.",
+                                "Hiding a message writes a new file. The original stays where it is.",
+                                "A report or a hidden file leaves the app only when you copy, share, or export it yourself.",
                             ]
                         )
                         section(
@@ -37,9 +38,11 @@ struct LimitsSheet: View {
                             symbol: "checkmark.seal",
                             lines: [
                                 "Scan estimates whether an image carries an invisible watermark and answers Present or Clean, with a score and the detectors behind it.",
-                                "Decode recovers keyless plaintext: sequential LSB layouts, bit-plane QR, JSteg, PNG text chunks, JPEG comments, and EXIF text.",
+                                "Decode recovers keyless plaintext: sequential LSB layouts, bit-plane QR, JSteg, PNG text chunks, JPEG comments, EXIF text, and a message hidden on this device.",
                                 "Hunt extracts hidden text, embedded files, and metadata such as EXIF and XMP from one image, audio file, PDF, or archive.",
                                 "Case hunts every file in a folder and reports each file's status.",
+                                "Hide writes your own message into a new image or file: low bits of a PNG, a PNG text chunk, or a trailer with a checksum.",
+                                "A scan of one image draws a map of where hidden text, low-bit anomalies, and watermark energy sit.",
                             ]
                         )
                         section(
@@ -47,7 +50,7 @@ struct LimitsSheet: View {
                             symbol: "hand.raised",
                             lines: [
                                 "It never removes, strips, or weakens a watermark. There is no such feature.",
-                                "It reads keyless plaintext only. A payload protected by a key or a password stays unread.",
+                                "It reads keyless plaintext, plus a message you sealed here when you type the same passphrase. An unknown key stays unread.",
                                 "Present and Clean are statistical answers. A score near the threshold is uncertain, and a heavily recompressed image can hide a mark from every detector.",
                                 "Clean does not prove a file is original, and Present does not say who made it.",
                                 "A hunt runs under a work budget. When a cap stops some work, the report names what was skipped and says it is incomplete. It is never silent about it.",

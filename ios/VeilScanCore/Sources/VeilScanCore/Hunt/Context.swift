@@ -22,6 +22,7 @@ public final class HuntShared {
     /// Passwords tried on encrypted zip members, in order.
     public let wordlist: [[UInt8]]?
     public let control: RunControl
+    public let passphrase: String?
     public let runChild: (HuntContext) -> Void
     public var flags: [String] = []
     public var seenFlags = Set<String>()
@@ -31,7 +32,7 @@ public final class HuntShared {
 
     public init(
         result: HuntResult, budget: HuntBudget, cre: FlagPattern, flagRe: String? = nil, stopOnFlag: Bool = false,
-        deep: Bool = false, wordlist: [[UInt8]]? = nil, control: RunControl = .none,
+        deep: Bool = false, wordlist: [[UInt8]]? = nil, control: RunControl = .none, passphrase: String? = nil,
         runChild: @escaping (HuntContext) -> Void
     ) {
         self.result = result
@@ -42,6 +43,7 @@ public final class HuntShared {
         self.deep = deep
         self.wordlist = wordlist
         self.control = control
+        self.passphrase = passphrase
         self.runChild = runChild
     }
 }

@@ -17,10 +17,12 @@ public struct HuntOptions: Sendable {
     public var wordlist: [[UInt8]]?
     /// Cancellation and progress. Each pass reports its name as it starts.
     public var control: RunControl
+    public var passphrase: String?
 
     public init(
         flagPattern: String? = nil, stopOnFlag: Bool = false, deep: Bool = false, wallMs: Int? = nil,
-        maxPixels: Int? = nil, noBudget: Bool = false, wordlist: [[UInt8]]? = nil, control: RunControl = .none
+        maxPixels: Int? = nil, noBudget: Bool = false, wordlist: [[UInt8]]? = nil, control: RunControl = .none,
+        passphrase: String? = nil
     ) {
         self.flagPattern = flagPattern
         self.stopOnFlag = stopOnFlag
@@ -30,6 +32,7 @@ public struct HuntOptions: Sendable {
         self.noBudget = noBudget
         self.wordlist = wordlist
         self.control = control
+        self.passphrase = passphrase
     }
 }
 
@@ -80,13 +83,14 @@ public enum Hunt {
         let cre = try compile(options.flagPattern)
         return run(
             data: data, path: path, budget: budget, cre: cre, flagPattern: options.flagPattern,
-            stopOnFlag: options.stopOnFlag, deep: options.deep, wordlist: options.wordlist, control: options.control)
+            stopOnFlag: options.stopOnFlag, deep: options.deep, wordlist: options.wordlist, control: options.control,
+            passphrase: options.passphrase)
     }
 
     static func run(
         data: [UInt8], path: String?, budget: HuntBudget, cre: FlagPattern, flagPattern: String?, stopOnFlag: Bool,
         deep: Bool, wordlist: [[UInt8]]?, control: RunControl, fullSize: Int? = nil,
-        referenceDepth: Int = HuntContext.topReferenceDepth
+        referenceDepth: Int = HuntContext.topReferenceDepth, passphrase: String? = nil
     ) -> HuntResult {
         budget.restart()
         budget.control = control
@@ -108,7 +112,7 @@ public enum Hunt {
 
         let shared = HuntShared(
             result: result, budget: budget, cre: cre, flagRe: flagPattern, stopOnFlag: stopOnFlag, deep: deep,
-            wordlist: wordlist, control: control, runChild: runPasses)
+            wordlist: wordlist, control: control, passphrase: passphrase, runChild: runPasses)
         let ctx = HuntContext(
             data: data, kind: kind, source: path, depth: 0, shared: shared, referenceDepth: referenceDepth)
 
