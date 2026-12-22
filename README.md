@@ -10,7 +10,8 @@ Local, algorithm-agnostic **invisible watermark presence detector**, **keyless p
 It does not strip a mark. It does not break SynthID, Digimarc, encrypted stego, or neural watermarks.
 
 Live site: https://veilscan.jonbailey.xyz/  
-GitHub (public, source-available): https://github.com/Pitchfork-and-Torch/VeilScan
+GitHub (public, source-available): https://github.com/Pitchfork-and-Torch/VeilScan  
+App Store (iPhone & iPad): https://apps.apple.com/app/veilscan-hidden-text-marks/id6849998770
 
 v3.0.0 bounds and speeds up `hunt`, and tests it on files it had never seen. A 12 MP PNG takes 4.4 s (it took 334 s). A crafted 1.5 KB JPEG that declares a huge frame takes 0.04 s (it took 240 s). Every cap is in `configs/hunt.yaml`, and a cap that stops work is named in the result with `complete = false`. Findings have a tier: a clean standard JFIF JPEG now reports `empty`, because a JFIF header is `info`, not a hit. Hunt undoes common encodings (base64, hex, rot13, XOR, and more), opens zip, gzip, bzip2, xz, and tar to depth 3, reads PNG, JPEG, and BMP rows past the declared height, later frames, EXIF XP tags, diagonal LSB, and white PDF text. `case` picks files by content and never drops one without a row. Gym: 75 required rows at TPR 1.0, and 0 hits in 224 clean files. Blind set: 15 challenge files from ended public competitions, run once on a frozen commit, 2 of 15 found at default depth. That number is small and it is the honest one: most of those files hide the flag in drawn pixels, audio codes, or outside knowledge, which hunt does not read. Tables and every miss: `docs/RESULTS_v3.0.md`.
 
