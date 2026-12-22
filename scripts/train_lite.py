@@ -226,7 +226,11 @@ def train_one(
     auc = _val_auc(model, vloader, device, max_batches=20)
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), out)
+    npz_out = out.with_suffix(".npz")
+    arrays = {key: value.detach().cpu().numpy() for key, value in model.state_dict().items()}
+    np.savez(npz_out, **arrays)
     print(f"wrote {out} val_auc={auc:.3f}")
+    print(f"wrote {npz_out}")
     return {
         "name": name,
         "steps": steps,
@@ -267,7 +271,7 @@ def main() -> None:
     p.add_argument("--allow-test-covers", action="store_true", help="Allow training on data/covers/camera (leaks the bench).")
     p.add_argument("--force", action="store_true", help="Allow FSNet to see lsb (destroys the frequency cue).")
     args = p.parse_args()
-    device = resolve_device(args.device)
+    device = resolve_device(args.device, probe_torch=True)
     fams = [x.strip() for x in args.families.split(",") if x.strip()] or None
     jpeg_attacks = tuple(x.strip() for x in args.jpeg_attacks.split(",") if x.strip()) or JPEG_CHOICES
     if any(not a.startswith("jpeg") for a in jpeg_attacks):

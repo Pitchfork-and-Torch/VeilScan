@@ -45,9 +45,9 @@ def run_doctor(cfg: VeilConfig | None = None) -> dict[str, Any]:
         "warnings": [],
     }
     try:
-        from veilscan.torch_runtime import import_torch
+        from veilscan.torch_runtime import require_torch
 
-        torch = import_torch()
+        torch = require_torch()
         report["torch"] = getattr(torch, "__version__", "unknown")
         report["cuda"] = bool(torch.cuda.is_available())
         if report["cuda"]:
@@ -57,7 +57,7 @@ def run_doctor(cfg: VeilConfig | None = None) -> dict[str, Any]:
         report["cuda"] = False
         report["warnings"].append(f"torch: {type(exc).__name__}: {exc}")
 
-    report["device"] = resolve_device(cfg.device)
+    report["device"] = resolve_device(cfg.device, probe_torch=report["torch"] is not None)
 
     try:
         import jpeglib  # noqa: F401
@@ -74,16 +74,30 @@ def run_doctor(cfg: VeilConfig | None = None) -> dict[str, Any]:
 
         man = json.loads(man_path.read_text(encoding="utf-8"))
         report["manifest"] = str(man_path)
+        expected_npz: dict[str, str] = {}
         for row in man.get("models") or []:
             if row.get("name") and row.get("sha256"):
                 expected[str(row["name"])] = str(row["sha256"]).lower()
+            if row.get("name") and row.get("npz_sha256"):
+                expected_npz[str(row["name"])] = str(row["npz_sha256"]).lower()
     else:
+        expected_npz = {}
         report["warnings"].append("checkpoints/manifest.json missing")
 
     ckpts = []
-    for name, filename in (("residual_cnn", "residual_cnn.pt"), ("fsnet_lite", "fsnet_lite.pt")):
+    for name, filename, npz_name in (
+        ("residual_cnn", "residual_cnn.pt", "residual_cnn.npz"),
+        ("fsnet_lite", "fsnet_lite.pt", "fsnet_lite.npz"),
+    ):
         path = _ckpt_dir(cfg) / filename
-        row: dict[str, Any] = {"name": name, "path": str(path), "present": path.is_file()}
+        npz_path = _ckpt_dir(cfg) / npz_name
+        row: dict[str, Any] = {
+            "name": name,
+            "path": str(path),
+            "present": path.is_file(),
+            "npz": str(npz_path),
+            "npz_present": npz_path.is_file(),
+        }
         if path.is_file():
             digest = sha256_file(path)
             row["sha256"] = digest
@@ -102,6 +116,23 @@ def run_doctor(cfg: VeilConfig | None = None) -> dict[str, Any]:
             row["ok"] = True
             row["skipped"] = True
             report["warnings"].append(f"{name} checkpoint missing (detector will skip)")
+        if npz_path.is_file():
+            npz_digest = sha256_file(npz_path)
+            row["npz_sha256"] = npz_digest
+            row["npz_bytes"] = npz_path.stat().st_size
+            want_npz = expected_npz.get(name)
+            if want_npz:
+                row["npz_expected"] = want_npz
+                row["npz_ok"] = npz_digest == want_npz
+                if npz_digest != want_npz:
+                    report["ok"] = False
+                    report["errors"].append(f"{name} npz sha256 drift")
+            else:
+                row["npz_ok"] = True
+                report["warnings"].append(f"{name} has no expected npz sha256 in manifest")
+        else:
+            row["npz_ok"] = True
+            report["warnings"].append(f"{name} npz missing (detector will skip)")
         ckpts.append(row)
     report["checkpoints"] = ckpts
 

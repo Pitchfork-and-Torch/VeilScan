@@ -2,7 +2,9 @@ import importlib.util
 from pathlib import Path
 
 import numpy as np
-import torch
+import pytest
+
+torch = pytest.importorskip("torch")
 
 from veilscan.generators import FAMILIES, synthetic_cover
 from veilscan.models.fsnet import FSNetLite

@@ -9,7 +9,7 @@
   or a vendor verifier is weak. The circular-FFT detector is an approximation
   of Tree-Ring, not a replacement for DDIM inversion.
 - **Single-image WMD** is undefined. WMD needs a clean reference set.
-- **Untrained CNNs** skip until `checkpoints/*.pt` exist. This tree currently
+- **Untrained CNNs** skip until `checkpoints/*.npz` exist. This tree currently
   ships ResidualCNN + FSNet-lite checkpoints. They are complementary: Residual
   for LSB, FSNet for frequency. Do not train FSNet on LSB.
 - **Calibration** against UniFreq-100K is not done (dataset not bundled).

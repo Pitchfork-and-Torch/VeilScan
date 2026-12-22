@@ -5,10 +5,6 @@ from __future__ import annotations
 import torch.nn as nn
 import torch.nn.functional as F
 
-from veilscan.torch_runtime import import_torch
-
-torch = import_torch()
-
 
 class WMDNet(nn.Module):
     def __init__(self) -> None:

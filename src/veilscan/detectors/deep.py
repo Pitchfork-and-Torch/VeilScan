@@ -1,5 +1,3 @@
-"""Deep detectors. Silent unless a checkpoint file exists."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -20,11 +18,6 @@ def _checkpoint_dir(context: AnalyzeContext | None) -> Path:
 
 
 def native_windows(image: np.ndarray, size: int = _SIZE) -> list[np.ndarray]:
-    """128px windows at native scale. Downscaling 256+ DCT marks to 128 is chance.
-
-    Exact size: one window, no resample. Smaller: area-resize. Larger: four
-    corners plus center. Mean of those windows is the detector score.
-    """
     import cv2
 
     if image.ndim != 3 or image.shape[2] < 3:
@@ -59,20 +52,23 @@ def native_windows(image: np.ndarray, size: int = _SIZE) -> list[np.ndarray]:
     return [cv2.resize(rgb, (size, size), interpolation=cv2.INTER_AREA)]
 
 
-def _infer(model, image: np.ndarray, device: str) -> tuple[float, int]:
-    from veilscan.torch_runtime import import_torch
-
-    torch = import_torch()
-
-    model.eval()
+def _windows_nchw(image: np.ndarray) -> np.ndarray:
     windows = native_windows(image)
-    batch = torch.stack(
-        [torch.from_numpy(w.astype(np.float32) / 255.0).permute(2, 0, 1) for w in windows]
-    )
-    with torch.no_grad():
-        logit = model(batch.to(device))
-        prob = torch.sigmoid(logit.reshape(-1))
-        return float(prob.mean().cpu()), int(prob.numel())
+    stacked = np.stack([w.astype(np.float32) / 255.0 for w in windows], axis=0)
+    return np.transpose(stacked, (0, 3, 1, 2))
+
+
+def _infer_npz(path: Path, image: np.ndarray, kind: str) -> tuple[float, int]:
+    from veilscan.models.numpy_infer import fsnet_lite_logits, load_npz, residual_cnn_logits, sigmoid
+
+    batch = _windows_nchw(image)
+    weights = load_npz(path)
+    if kind == "residual_cnn":
+        logits = residual_cnn_logits(weights, batch)
+    else:
+        logits = fsnet_lite_logits(weights, batch)
+    prob = sigmoid(logits)
+    return float(prob.mean()), int(prob.size)
 
 
 class ResidualCNNDetector(BaseDetector):
@@ -81,22 +77,10 @@ class ResidualCNNDetector(BaseDetector):
     requires_checkpoint = True
 
     def analyze(self, image: np.ndarray, context: AnalyzeContext | None = None) -> DetectionResult:
-        ckpt = _checkpoint_dir(context) / "residual_cnn.pt"
+        ckpt = _checkpoint_dir(context) / "residual_cnn.npz"
         if not ckpt.is_file():
-            return self.skip("no checkpoints/residual_cnn.pt (train with scripts/train_lite.py)")
-        try:
-            from veilscan.torch_runtime import import_torch
-
-            torch = import_torch()
-            from veilscan.models.residual_cnn import ResidualCNN
-        except Exception as e:
-            return self.skip(f"torch unavailable: {e}")
-        device = (context.device if context else "cpu") or "cpu"
-        model = ResidualCNN()
-        state = torch.load(ckpt, map_location=device, weights_only=True)
-        model.load_state_dict(state)
-        model.to(device)
-        p, n_win = _infer(model, image, device)
+            return self.skip("no checkpoints/residual_cnn.npz (train with scripts/train_lite.py)")
+        p, n_win = _infer_npz(ckpt, image, "residual_cnn")
         expl = f"Residual CNN (YeNet/SRNet-lite) p={p:.3f} from {ckpt.name} windows={n_win}."
         return DetectionResult(
             self.name,
@@ -114,22 +98,10 @@ class FSNetLiteDetector(BaseDetector):
     requires_checkpoint = True
 
     def analyze(self, image: np.ndarray, context: AnalyzeContext | None = None) -> DetectionResult:
-        ckpt = _checkpoint_dir(context) / "fsnet_lite.pt"
+        ckpt = _checkpoint_dir(context) / "fsnet_lite.npz"
         if not ckpt.is_file():
-            return self.skip("no checkpoints/fsnet_lite.pt (train with scripts/train_lite.py)")
-        try:
-            from veilscan.torch_runtime import import_torch
-
-            torch = import_torch()
-            from veilscan.models.fsnet import FSNetLite
-        except Exception as e:
-            return self.skip(f"torch unavailable: {e}")
-        device = (context.device if context else "cpu") or "cpu"
-        model = FSNetLite()
-        state = torch.load(ckpt, map_location=device, weights_only=True)
-        model.load_state_dict(state)
-        model.to(device)
-        p, n_win = _infer(model, image, device)
+            return self.skip("no checkpoints/fsnet_lite.npz (train with scripts/train_lite.py)")
+        p, n_win = _infer_npz(ckpt, image, "fsnet_lite")
         expl = f"FSNet-lite (ASPM+DMSA) p={p:.3f} from {ckpt.name} windows={n_win}."
         return DetectionResult(
             self.name,

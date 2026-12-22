@@ -694,7 +694,13 @@ def wmd_scan(
     cfg = VeilConfig.load()
     sus = [load_rgb(p) for p in iter_images(suspects)[:32]]
     refs = [load_rgb(p) for p in iter_images(reference_dir)[:16]]
-    report = wmd_prune_scan(sus, refs, rounds=rounds, steps=steps, device=resolve_device(cfg.device))
+    try:
+        report = wmd_prune_scan(
+            sus, refs, rounds=rounds, steps=steps, device=resolve_device(cfg.device, probe_torch=True)
+        )
+    except ImportError as exc:
+        console.print(f"ERROR: {exc}")
+        raise typer.Exit(code=2) from None
     _print_json(report)
 
 
@@ -706,7 +712,11 @@ def export_onnx_cmd(
     """Export ResidualCNN (untrained or checkpoint) to ONNX."""
     from veilscan.export import export_residual_cnn
 
-    path = export_residual_cnn(out, ckpt)
+    try:
+        path = export_residual_cnn(out, ckpt)
+    except ImportError as exc:
+        console.print(f"ERROR: {exc}")
+        raise typer.Exit(code=2) from None
     console.print(f"wrote {path}")
 
 

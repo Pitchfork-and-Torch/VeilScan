@@ -38,7 +38,7 @@ def test_fsnet_256_dct_beats_cover() -> None:
 
     from veilscan.api import analyze
 
-    ckpt = Path(__file__).resolve().parents[1] / "checkpoints" / "fsnet_lite.pt"
+    ckpt = Path(__file__).resolve().parents[1] / "checkpoints" / "fsnet_lite.npz"
     if not ckpt.is_file():
         return
     rng = np.random.default_rng(20260822)

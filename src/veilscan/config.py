@@ -178,13 +178,15 @@ def merge_operating_point(fusion: dict[str, Any], op: dict[str, Any] | None) -> 
     return mix
 
 
-def resolve_device(requested: str) -> str:
+def resolve_device(requested: str, *, probe_torch: bool = False) -> str:
     if requested and requested != "auto":
         return requested
+    if not probe_torch:
+        return "cpu"
     try:
-        from veilscan.torch_runtime import import_torch
+        from veilscan.torch_runtime import require_torch
 
-        torch = import_torch()
+        torch = require_torch()
         if torch.cuda.is_available():
             return "cuda"
         if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
