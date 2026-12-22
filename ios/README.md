@@ -4,6 +4,8 @@ A native app for VeilScan 3.1.0. It checks an image for an invisible watermark, 
 
 Everything runs on the device. The app makes no network calls, has no analytics, and links no third-party code.
 
+App Store (iPhone & iPad): https://apps.apple.com/app/veilscan-hidden-text-marks/id6849998770
+
 | | |
 |---|---|
 | Bundle ID | `xyz.jonbailey.veilscan` |
