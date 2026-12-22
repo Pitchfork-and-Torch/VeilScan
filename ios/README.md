@@ -166,7 +166,7 @@ The first form fails if any Swift source names a networking or tracking API or c
 The two deep detectors ship as Core ML packages exported from `checkpoints/residual_cnn.pt` and `checkpoints/fsnet_lite.pt`. The export does not retrain or change the weights. Each package records the SHA-256 of the checkpoint it came from, and the export refuses a checkpoint that does not match `checkpoints/manifest.json`.
 
 ```bash
-python -m venv /tmp/coreml && /tmp/coreml/bin/pip install -e . coremltools
+python -m venv /tmp/coreml && /tmp/coreml/bin/pip install -e ".[train]" coremltools
 /tmp/coreml/bin/python scripts/export_coreml.py --verify          # export, then compare with PyTorch
 /tmp/coreml/bin/python scripts/export_coreml.py --check           # compare the committed packages, write nothing
 ```
