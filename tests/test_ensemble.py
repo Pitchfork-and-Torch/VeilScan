@@ -67,7 +67,7 @@ def test_fuse_peak_not_drowned() -> None:
 def test_fsnet_checkpoint_loads() -> None:
     from pathlib import Path
 
-    ckpt = Path(__file__).resolve().parents[1] / "checkpoints" / "fsnet_lite.pt"
+    ckpt = Path(__file__).resolve().parents[1] / "checkpoints" / "fsnet_lite.npz"
     if not ckpt.is_file():
         return
     rng = np.random.default_rng(36)
@@ -80,7 +80,7 @@ def test_fsnet_checkpoint_loads() -> None:
 def test_residual_cnn_checkpoint_loads() -> None:
     from pathlib import Path
 
-    ckpt = Path(__file__).resolve().parents[1] / "checkpoints" / "residual_cnn.pt"
+    ckpt = Path(__file__).resolve().parents[1] / "checkpoints" / "residual_cnn.npz"
     if not ckpt.is_file():
         return
     rng = np.random.default_rng(35)

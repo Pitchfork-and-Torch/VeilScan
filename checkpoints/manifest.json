@@ -8,7 +8,9 @@
       "file": "residual_cnn.pt",
       "sha256": "e82851366d533e86eaee9a48c75f6acc7be1166cd191641faa013b7cba37ac79",
       "peak_ok": true,
-      "note": "RGB+LSB. LSB specialist (v0.2.3 weights)."
+      "note": "RGB+LSB. LSB specialist (v0.2.3 weights).",
+      "npz": "residual_cnn.npz",
+      "npz_sha256": "bf64365d3df39747832042796099a889c20b97d4baf33daa07f559d3950cbe6b"
     },
     {
       "name": "fsnet_lite",
@@ -16,7 +18,9 @@
       "sha256": "8064ca659e44bf7b832b3d847ce16a508a1b6d0c7692c90d69381f9d5b6bb195",
       "val_auc": 0.922,
       "peak_ok": true,
-      "note": "v1.3 DCT-heavy Q50 fine-tune of v1.2 weights. families dct,dct,dct,dwt,spread,tree_ring. jpeg_prob 0.8, jpeg_50-heavy. Identity DCT held. No lsb."
+      "note": "v1.3 DCT-heavy Q50 fine-tune of v1.2 weights. families dct,dct,dct,dwt,spread,tree_ring. jpeg_prob 0.8, jpeg_50-heavy. Identity DCT held. No lsb.",
+      "npz": "fsnet_lite.npz",
+      "npz_sha256": "a233a0922dc7ca4dab265975016a90e5fbf0449b5e9b3736780f43a95975d4fd"
     }
   ]
 }

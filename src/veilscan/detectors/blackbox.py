@@ -34,9 +34,9 @@ def _wmd_one(image: np.ndarray, refs: list[np.ndarray], device: str, steps: int 
     import cv2
 
     from veilscan.models.wmd_net import WMDNet
-    from veilscan.torch_runtime import import_torch
+    from veilscan.torch_runtime import require_torch
 
-    torch = import_torch()
+    torch = require_torch()
 
     def prep(im: np.ndarray) -> torch.Tensor:
         im = cv2.resize(im, (96, 96), interpolation=cv2.INTER_AREA)
@@ -82,9 +82,9 @@ def wmd_prune_scan(
     import cv2
 
     from veilscan.models.wmd_net import WMDNet
-    from veilscan.torch_runtime import import_torch
+    from veilscan.torch_runtime import require_torch
 
-    torch = import_torch()
+    torch = require_torch()
 
     def prep(im: np.ndarray) -> torch.Tensor:
         im = cv2.resize(im, (64, 64), interpolation=cv2.INTER_AREA)

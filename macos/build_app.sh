@@ -54,7 +54,12 @@ rsync -a \
   --exclude 'pytest/' \
   --exclude 'pytest-*.dist-info/' \
   --exclude 'tests/' \
-  --exclude 'torch/include/' \
+  --exclude 'torch/' \
+  --exclude 'torch-*.dist-info/' \
+  --exclude 'functorch/' \
+  --exclude 'torchgen/' \
+  --exclude 'torchvision/' \
+  --exclude 'torchvision-*.dist-info/' \
   "$ROOT/.venv/lib/python3.12/site-packages/" "$SITE/"
 rsync -a \
   --exclude '__pycache__/' \
@@ -64,7 +69,11 @@ rsync -a \
 PYLIB="$APP/Contents/Resources/python/lib/python3.12"
 mkdir -p "$PYLIB/configs" "$PYLIB/checkpoints"
 rsync -a "$ROOT/configs/" "$PYLIB/configs/"
-cp "$ROOT/checkpoints/residual_cnn.pt" "$ROOT/checkpoints/fsnet_lite.pt" "$ROOT/checkpoints/manifest.json" "$PYLIB/checkpoints/"
+cp "$ROOT/checkpoints/residual_cnn.npz" "$ROOT/checkpoints/fsnet_lite.npz" "$ROOT/checkpoints/manifest.json" "$PYLIB/checkpoints/"
+if [[ -e "$SITE/torch" || -e "$SITE/torch-"*.dist-info ]]; then
+  echo "The bundled runtime still contains PyTorch." >&2
+  exit 1
+fi
 
 echo "Preparing the bundled runtime for App Store symbol rules"
 "$VENV_PY" "$MACOS/scripts/prepare_runtime.py" \
@@ -108,15 +117,30 @@ hunt_cfg = config_path()
 if not hunt_cfg.is_file():
     raise SystemExit(f"missing hunt config {hunt_cfg}")
 ck = _checkpoint_dir(None)
-for name in ("residual_cnn.pt", "fsnet_lite.pt"):
+for name in ("residual_cnn.npz", "fsnet_lite.npz"):
     if not (ck / name).is_file():
         raise SystemExit(f"missing checkpoint {ck / name}")
 import numpy  # noqa: F401
 import cv2  # noqa: F401
 import PIL  # noqa: F401
 import yaml  # noqa: F401
-import torch  # noqa: F401
 import scipy
+try:
+    import torch  # noqa: F401
+except ImportError:
+    pass
+else:
+    raise SystemExit("PyTorch is present in the bundled runtime")
+from veilscan.api import analyze
+from veilscan.detectors.deep import native_windows
+rgb = numpy.zeros((128, 128, 3), dtype=numpy.uint8)
+report = analyze(rgb, detectors=["residual_cnn", "fsnet_lite"])
+if any(row.skipped for row in report.detectors):
+    raise SystemExit("deep detectors skipped in the bundled runtime")
+if "torch" in sys.modules:
+    raise SystemExit("scan imported torch")
+if len(native_windows(rgb)) != 1:
+    raise SystemExit("native window helper failed")
 from scipy.linalg import inv
 if inv([[1.0, 0.0], [0.0, 1.0]]).shape != (2, 2):
     raise SystemExit("scipy.linalg.inv failed")

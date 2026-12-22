@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from veilscan.models.residual_cnn import ResidualCNN
-from veilscan.torch_runtime import import_torch
+from veilscan.torch_runtime import require_torch
 
-torch = import_torch()
+torch = require_torch()
 
 
 def export_residual_cnn(out: Path, checkpoint: Path | None = None, size: int = 128) -> Path:

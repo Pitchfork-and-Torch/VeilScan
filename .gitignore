@@ -10,6 +10,9 @@ venv/
 checkpoints/*.pt
 !checkpoints/residual_cnn.pt
 !checkpoints/fsnet_lite.pt
+checkpoints/*.npz
+!checkpoints/residual_cnn.npz
+!checkpoints/fsnet_lite.npz
 !checkpoints/manifest.json
 checkpoints/candidates/
 checkpoints/archive/

@@ -96,7 +96,7 @@ print(d.found, d.family, d.text)
 | Spatial | chi-square, RS, sample pairs, bit-plane entropy, histogram comb, patchwork-style pairs |
 | Frequency | block DCT, DFT 1/f residual, Haar DWT, DWT-DCT-SVD hybrid, Tree-Ring circular FFT, Fourier-Mellin, multi-scale blocks |
 | Residual | SRM-lite KV + co-occurrence, YCbCr/HSV, denoising reconstruction, higher-order / bispectrum proxy |
-| Deep | ResidualCNN, FSNet-lite (ASPM + DMSA). **Skipped if `checkpoints/*.pt` missing.** |
+| Deep | ResidualCNN, FSNet-lite (ASPM + DMSA). **Skipped if `checkpoints/*.npz` missing.** |
 | Black-box | WMD offset learning. **Skipped without `--reference-dir`.** |
 | Foundation | patch-PCA residual (no mandatory DINOv2 download) |
 
@@ -109,7 +109,7 @@ py -3 scripts\train_lite.py --only residual_cnn --steps 80
 py -3 scripts\train_lite.py --only fsnet_lite --families dct,dwt,spread,tree_ring --steps 80
 ```
 
-Needs PyTorch. CUDA is faster; CPU works. Checkpoints already live in this tree. Passing `lsb` to the FSNet training run exits 2.
+Needs PyTorch (`pip install -e ".[train]"`). CUDA is faster; CPU works. Checkpoints already live in this tree as `.pt` for training and `.npz` for scan. Passing `lsb` to the FSNet training run exits 2. Scan, batch, decode, hunt, and case do not import PyTorch.
 
 ## Eval watermarks
 

@@ -5,7 +5,7 @@
     python scripts/export_coreml.py --check          # compare the committed packages, write nothing
     python scripts/export_coreml.py --precision float16 --out /tmp/fp16 --verify
 
-Needs `coremltools` next to the normal VeilScan install (`pip install coremltools`).
+Needs `coremltools` and PyTorch next to the normal VeilScan install (`pip install -e ".[train]" coremltools`).
 Conversion runs on any OS. Core ML prediction exists on macOS only, so `--verify`
 prints the Core ML numbers there and only the graph check elsewhere.
 

@@ -31,7 +31,7 @@ macos/dist/VeilScan.app
 
 Double-click it, or drag it anywhere on this Mac. A Developer ID signature is not required. The build signs the app for local use only, with the same sandbox entitlements the App Store build uses, so another Mac may still ask before opening it.
 
-The first run of Scan or Hunt can take a little while. PyTorch loads on that first command.
+Scan runs ResidualCNN and FSNet-lite from the bundled `.npz` weights. The app does not ship PyTorch.
 
 ## Verify
 
@@ -214,9 +214,7 @@ macos/verify_app.sh --hardened
 
 `package_mas.sh` signs with the hardened runtime. The helper entitlements do not include `com.apple.security.cs.allow-unsigned-executable-memory` or `com.apple.security.cs.allow-jit`.
 
-PyTorch's oneDNN library writes machine code at run time. On Apple silicon its allocator asks macOS for a JIT page. The hardened runtime refuses that call unless the process has `com.apple.security.cs.allow-jit`. Apple allows that entitlement for a Mac App Store app, and it permits one JIT region in the process. oneDNN asks for a region per kernel, so the entitlement does not cover a scan, and this app does not request it. `com.apple.security.cs.allow-unsigned-executable-memory` is not part of the App Store build.
-
-Before a detector uses PyTorch, VeilScan tries to allocate one JIT page. When macOS refuses, oneDNN is turned off and PyTorch uses its other kernels. Scan and a folder scan still finish. Decode, hunt, and case do not load PyTorch.
+The bundled engine runs ResidualCNN and FSNet-lite with NumPy and SciPy. It does not load PyTorch, so Scan does not ask macOS for a JIT page. `com.apple.security.cs.allow-unsigned-executable-memory` is not part of the App Store build.
 
 `macos/verify_app.sh --hardened` is the check. It signs a copy of the app with the hardened runtime and without those keys, then runs Scan with every detector, Decode, Hunt, Case, and a folder Scan through it. Run it again when you change the bundled libraries.
 

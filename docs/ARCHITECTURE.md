@@ -103,7 +103,7 @@ hidden-approx (fixed high-pass kernel). Not a steganography product.
 
 `scripts/train_lite.py` builds synthetic pairs from generators and trains
 `ResidualCNN` / `FSNetLite` / WMD. Checkpoints land in `checkpoints/`.
-Until those files exist, deep detectors skip.
+Scan reads `checkpoints/*.npz`. Until those files exist, deep detectors skip. Training still writes `checkpoints/*.pt`.
 
 ## Evaluation
 
