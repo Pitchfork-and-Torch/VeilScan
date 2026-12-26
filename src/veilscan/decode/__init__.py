@@ -27,7 +27,7 @@ from veilscan.decode.score import (
     utf8_text,
 )
 
-Family = Literal["container", "lsb", "qr", "jsteg", "none"]
+Family = Literal["container", "lsb", "qr", "jsteg", "hide", "none"]
 DECODE_SCHEMA = 1
 
 
@@ -64,9 +64,11 @@ class DecodeResult:
     notes: list[str] = field(default_factory=list)
     kind: str = "unknown"
     hotspots: list[Hotspot] = field(default_factory=list)
+    location_map: dict[str, Any] | None = None
+    payload: dict[str, Any] | None = None
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        d = {
             "schema_version": DECODE_SCHEMA,
             "found": self.found,
             "family": self.family,
@@ -78,16 +80,77 @@ class DecodeResult:
             "hotspots": [h.to_json() for h in self.hotspots[:8]],
             "candidates": [c.to_json() for c in self.candidates[:5]],
         }
+        if self.location_map is not None:
+            d["location_map"] = self.location_map
+        if self.payload is not None:
+            d["payload"] = self.payload
+        return d
 
 
-def decode_path(path: str | Path) -> DecodeResult:
+def decode_path(path: str | Path, passphrase: str | None = None) -> DecodeResult:
     data = Path(path).read_bytes()
-    return decode_bytes(data, source=str(path))
+    return decode_bytes(data, source=str(path), passphrase=passphrase)
 
 
-def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
+def _attach_decode_maps(result: DecodeResult, data: bytes, rgb, passphrase: str | None) -> DecodeResult:
+    from veilscan.hide import probe_hidden
+    from veilscan.locmap import build_location_map
+
+    hidden = probe_hidden(data, passphrase=passphrase)
+    result.payload = hidden.to_json()
+    if rgb is not None:
+        bbox = None
+        if result.candidates and result.candidates[0].bbox:
+            bbox = result.candidates[0].bbox
+        loc = build_location_map(rgb, hotspots=result.hotspots, payload_bbox=bbox)
+        result.location_map = loc.to_json()
+    return result
+
+
+def decode_bytes(data: bytes, source: str | None = None, passphrase: str | None = None) -> DecodeResult:
     notes: list[str] = []
     kind = sniff_kind(data)
+    from veilscan.hide import probe_hidden
+
+    hidden = probe_hidden(data, passphrase=passphrase)
+    if hidden.present:
+        rgb, _kind, load_notes = load_raw_rgb(data)
+        notes.extend(load_notes)
+        hotspots = find_lsb_hotspots(rgb) if rgb is not None else []
+        if hidden.encrypted and not hidden.text:
+            notes.append("Encrypted hide frame found. Pass the passphrase to recover the message.")
+            result = DecodeResult(
+                found=False,
+                family="hide",
+                text=None,
+                layout=hidden.method,
+                confidence=0.0,
+                notes=_uniq(notes),
+                kind=kind,
+                hotspots=hotspots,
+            )
+            return _attach_decode_maps(result, data, rgb, passphrase)
+        notes.append(f"Hide frame recovered via {hidden.method}.")
+        result = DecodeResult(
+            found=True,
+            family="hide",
+            text=hidden.text,
+            layout=hidden.method,
+            confidence=1.0,
+            candidates=[
+                DecodeCandidate(
+                    layout=hidden.method or "hide",
+                    text=hidden.text or "",
+                    score=1.0,
+                    framed=True,
+                    family="hide",
+                )
+            ],
+            notes=_uniq(notes),
+            kind=kind,
+            hotspots=hotspots,
+        )
+        return _attach_decode_maps(result, data, rgb, passphrase)
     if kind in HUNT_ONLY_KINDS:
         notes.append(f"{HUNT_ONLY_KINDS[kind]} is a hunt target. Keyless image decode does not read it.")
         return DecodeResult(False, "none", None, None, 0.0, notes=notes, kind=kind)
@@ -217,7 +280,7 @@ def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
                 "A localized LSB anomaly was found. If the original was a PNG, "
                 "the payload may still be intact there. This JPEG/WebP likely damaged the bits."
             )
-        return DecodeResult(
+        result = DecodeResult(
             found=False,
             family="none",
             text=None,
@@ -228,13 +291,14 @@ def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
             kind=kind,
             hotspots=hotspots,
         )
+        return _attach_decode_maps(result, data, rgb, passphrase)
 
     fam: Family
     if top.family in ("container", "lsb", "qr", "jsteg"):
         fam = top.family  # type: ignore[assignment]
     else:
         fam = "lsb"
-    return DecodeResult(
+    result = DecodeResult(
         found=True,
         family=fam,
         text=top.text,
@@ -245,6 +309,7 @@ def decode_bytes(data: bytes, source: str | None = None) -> DecodeResult:
         kind=kind,
         hotspots=hotspots,
     )
+    return _attach_decode_maps(result, data, rgb, passphrase)
 
 
 def _strong_payload(scored: list[DecodeCandidate]) -> bool:

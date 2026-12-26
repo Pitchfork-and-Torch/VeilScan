@@ -117,6 +117,7 @@ def scan(
     path: Path = typer.Argument(..., exists=True, readable=True),
     json_out: bool = typer.Option(False, "--json", help="Machine-readable report"),
     heatmap: Optional[Path] = typer.Option(None, help="Write overlay PNG here"),
+    locmap: Optional[Path] = typer.Option(None, "--map", help="Write payload location overlay PNG here"),
     config: Optional[Path] = typer.Option(None, "--config", "-c"),
     tier: Optional[str] = typer.Option(None, help="fast|frequency|all"),
     threshold: Optional[float] = typer.Option(None),
@@ -136,12 +137,43 @@ def scan(
             raise typer.BadParameter(str(exc)) from None
         raise
     if heatmap:
-        rgb = load_rgb(path)
-        save_overlay(heatmap, rgb, result.heatmap)
+        try:
+            rgb = load_rgb(path)
+        except Exception:
+            rgb = None
+        if rgb is not None:
+            save_overlay(heatmap, rgb, result.heatmap)
+    if locmap:
+        from veilscan.decode.container import load_raw_rgb
+        from veilscan.locmap import LocationMap, save_location_overlay
+
+        rgb, _, _ = load_raw_rgb(path.read_bytes())
+        if rgb is not None and result.location_map:
+            raw = result.location_map
+            loc = LocationMap(
+                grid_h=int(raw["grid_h"]),
+                grid_w=int(raw["grid_w"]),
+                scores=raw["scores"],
+                regions=list(raw.get("regions") or []),
+                channels=dict(raw.get("channels") or {}),
+                image_shape=(int(raw["image_shape"][0]), int(raw["image_shape"][1])),
+            )
+            save_location_overlay(locmap, rgb, loc)
     if json_out:
         _print_json(result.to_json())
         return
     _print_result(path, result, peak_ok=set(cfg.peak_ok))
+    payload = getattr(result, "payload", None) or {}
+    if payload.get("present"):
+        state = "encrypted" if payload.get("encrypted") and not payload.get("text") else "recovered"
+        console.print(f"  payload {state}  method={payload.get('method')}")
+        if payload.get("text"):
+            console.print(f"  {payload.get('text')}")
+    if result.location_map:
+        console.print(
+            f"  location_map {result.location_map.get('grid_h')}x{result.location_map.get('grid_w')}"
+            f"  regions={len(result.location_map.get('regions') or [])}"
+        )
 
 
 @app.command()
@@ -174,6 +206,8 @@ def decode(
     json_out: bool = typer.Option(False, "--json", help="Machine-readable report"),
     out: Optional[Path] = typer.Option(None, "--out", help="HUD + dossier PNG path"),
     no_report: bool = typer.Option(False, "--no-report", help="Skip the PNG artifact"),
+    locmap: Optional[Path] = typer.Option(None, "--map", help="Write payload location overlay PNG here"),
+    passphrase: Optional[str] = typer.Option(None, "--passphrase", help="Passphrase for an encrypted hide frame"),
 ) -> None:
     """Recover keyless plaintext and write a HUD + dossier PNG by default."""
     from veilscan.decode import decode_path as do_decode
@@ -185,7 +219,7 @@ def decode(
     # scan/hunt path checks and from prior CLI family/n/size validators.
     if path.is_dir():
         raise typer.BadParameter("path is a directory; pass a single image file")
-    result = do_decode(path)
+    result = do_decode(path, passphrase=passphrase)
     if json_out:
         _print_json(result.to_json())
     elif result.found:
@@ -209,6 +243,22 @@ def decode(
             dest = out or default_report_path(path)
             render_decode_report(rgb, result, path, dest)
             console.print(f"  report {dest}")
+    if locmap:
+        from veilscan.locmap import LocationMap, save_location_overlay
+
+        rgb, _, _ = load_raw_rgb(path.read_bytes())
+        if rgb is not None and result.location_map:
+            raw = result.location_map
+            loc = LocationMap(
+                grid_h=int(raw["grid_h"]),
+                grid_w=int(raw["grid_w"]),
+                scores=raw["scores"],
+                regions=list(raw.get("regions") or []),
+                channels=dict(raw.get("channels") or {}),
+                image_shape=(int(raw["image_shape"][0]), int(raw["image_shape"][1])),
+            )
+            save_location_overlay(locmap, rgb, loc)
+            console.print(f"  map {locmap}")
 
 
 @app.command()
@@ -442,6 +492,35 @@ def gym(
         console.print(f"  {flag:4} {row['name']}  {extra}")
     if report.get("required_miss"):
         raise typer.Exit(code=2)
+
+
+@app.command()
+def hide(
+    inp: Path = typer.Argument(..., exists=True, readable=True),
+    out: Path = typer.Argument(...),
+    message: str = typer.Option(..., "--message", "-m", help="UTF-8 text to hide"),
+    passphrase: Optional[str] = typer.Option(None, "--passphrase", help="Optional passphrase encryption"),
+    method: str = typer.Option("auto", "--method", help="auto | lsb | png-chunk | trailer"),
+    layout: str = typer.Option("r-bit0-msb", "--layout"),
+) -> None:
+    """Hide a text message in a lossless image or a general file."""
+    from veilscan.hide import hide_path
+
+    if inp.is_dir():
+        raise typer.BadParameter("path is a directory; pass a single file")
+    try:
+        path, chosen = hide_path(
+            inp,
+            out,
+            message,
+            passphrase=passphrase,
+            method=method,
+            layout_id=layout,
+        )
+    except (ValueError, KeyError) as exc:
+        console.print(f"ERROR: {exc}")
+        raise typer.Exit(code=2) from None
+    console.print(f"wrote {path} method={chosen}")
 
 
 @app.command("embed-text")

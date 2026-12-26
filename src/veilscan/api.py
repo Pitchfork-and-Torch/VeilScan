@@ -43,8 +43,26 @@ def analyze_path(
     from veilscan.decode.container import HUNT_ONLY_KINDS, sniff_kind
 
     kind = sniff_kind(data)
-    if kind in HUNT_ONLY_KINDS:
+    from veilscan.hide import probe_hidden
+
+    hidden = probe_hidden(data)
+    if kind in HUNT_ONLY_KINDS and not hidden.present:
         raise ValueError(f"{HUNT_ONLY_KINDS[kind]} is a hunt target, not an image scan. Use: veilscan hunt")
+    if kind in HUNT_ONLY_KINDS or kind == "unknown":
+        if hidden.present:
+            from veilscan.types import EnsembleResult
+
+            result = EnsembleResult(
+                present=False,
+                score=0.0,
+                confidence=0.0,
+                uncertainty=1.0,
+                threshold=1.0,
+                explanation="Hidden payload frame found. This file is not an image watermark scan.",
+                detectors=[],
+                payload=hidden.to_json(),
+            )
+            return apply_present_policy(result, policy)
     rgb = load_rgb_bytes(data)
     refs = None
     if reference_dir:
@@ -58,7 +76,13 @@ def analyze_path(
         reference_images=refs,
         source_bytes=data,
     )
-    return apply_present_policy(result, policy)
+    result = apply_present_policy(result, policy)
+    from veilscan.locmap import build_location_map
+
+    loc = build_location_map(rgb, watermark=result.heatmap)
+    result.location_map = loc.to_json()
+    result.payload = hidden.to_json()
+    return result
 
 
 def analyze_images(
